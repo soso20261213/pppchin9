@@ -214,7 +214,7 @@ tfoot td{background:var(--green-soft);font-weight:800;border-top:2px solid #BCD3
       <div>
         <div class="brand-title">
           <h1>丸烘培</h1>
-          <span class="ver-badge" id="verTop">v1.0</span>
+          <span class="ver-badge" id="verTop">v1.1</span>
         </div>
         <div class="brand-meta">數量換算・比重微調・溫濕度參考</div>
       </div>
@@ -260,7 +260,7 @@ tfoot td{background:var(--green-soft);font-weight:800;border-top:2px solid #BCD3
   <main id="appMain"></main>
 
   <footer class="footer">
-    <div>丸烘培 <span id="verFoot">v1.0</span>｜純本機離線運算，資料儲存於此裝置瀏覽器（建議定期匯出 JSON 備份）</div>
+    <div>丸烘培 <span id="verFoot">v1.1</span>｜純本機離線運算，資料儲存於此裝置瀏覽器（建議定期匯出 JSON 備份）</div>
   </footer>
 </div>
 
@@ -286,7 +286,7 @@ tfoot td{background:var(--green-soft);font-weight:800;border-top:2px solid #BCD3
 (function(){
 'use strict';
 
-var APP_VERSION = 'v1.0';
+var APP_VERSION = 'v1.1';
 var STORE_KEY = 'pppchin9-bakery-v1';
 var GATE_KEY = 'xian-apps-gate-v1';
 var GATE_HASH = '9228d90da73a7e612b0a88642a52cfcabf49f406476a3cbd0bce8132e3232ad1';
@@ -363,20 +363,20 @@ function buildFactorySeed(){
   }
 
   var items = [];
-  // 抹醬 (45g / 125g / 200g)
+  // 抹醬 (預設大瓶 200g -> 中瓶 125g -> 小瓶 45g)
   var spreadDefs = [
-    { size:45, flavor:'抹茶', baseW:140, q:0 },
-    { size:45, flavor:'焙茶', baseW:150, q:0 },
-    { size:45, flavor:'可可', baseW:190, q:0 },
-    { size:45, flavor:'伯爵奶茶', baseW:130, q:0 },
-    { size:125, flavor:'抹茶', baseW:140, q:0 },
-    { size:125, flavor:'焙茶', baseW:150, q:0 },
-    { size:125, flavor:'可可', baseW:190, q:0 },
-    { size:125, flavor:'伯爵奶茶', baseW:130, q:0 },
-    { size:200, flavor:'抹茶', baseW:140, q:0 },
-    { size:200, flavor:'焙茶', baseW:150, q:0 },
-    { size:200, flavor:'可可', baseW:170, q:0 },
-    { size:200, flavor:'伯爵奶茶', baseW:130, q:0 }
+    { size:200, sizeLbl:'大', sizeFull:'大瓶', flavor:'抹茶', baseW:140 },
+    { size:200, sizeLbl:'大', sizeFull:'大瓶', flavor:'焙茶', baseW:150 },
+    { size:200, sizeLbl:'大', sizeFull:'大瓶', flavor:'可可', baseW:170 },
+    { size:200, sizeLbl:'大', sizeFull:'大瓶', flavor:'伯爵奶茶', baseW:130 },
+    { size:125, sizeLbl:'中', sizeFull:'中瓶', flavor:'抹茶', baseW:140 },
+    { size:125, sizeLbl:'中', sizeFull:'中瓶', flavor:'焙茶', baseW:150 },
+    { size:125, sizeLbl:'中', sizeFull:'中瓶', flavor:'可可', baseW:190 },
+    { size:125, sizeLbl:'中', sizeFull:'中瓶', flavor:'伯爵奶茶', baseW:130 },
+    { size:45,  sizeLbl:'小', sizeFull:'小瓶', flavor:'抹茶', baseW:140 },
+    { size:45,  sizeLbl:'小', sizeFull:'小瓶', flavor:'焙茶', baseW:150 },
+    { size:45,  sizeLbl:'小', sizeFull:'小瓶', flavor:'可可', baseW:190 },
+    { size:45,  sizeLbl:'小', sizeFull:'小瓶', flavor:'伯爵奶茶', baseW:130 }
   ];
   spreadDefs.forEach(function(sd, idx){
     var ings = spreadIngs(sd.flavor);
@@ -386,9 +386,11 @@ function buildFactorySeed(){
     items.push({
       id:'sp_' + idx,
       catId:'spread',
-      name: sd.flavor + '抹醬 ' + sd.size + 'g',
+      name: sd.flavor + '抹醬 ' + sd.sizeFull + '（' + sd.size + 'g）',
+      shortLabel: sd.flavor + '・' + sd.sizeLbl,
+      sizeLbl: sd.sizeLbl,
       unit:'瓶',
-      baseYield: sd.baseW / sd.size, // how many bottles the base batch yields
+      baseYield: sd.baseW / sd.size,
       baseWeight: sd.baseW,
       sizeG: sd.size,
       wastePct: 5,
@@ -469,6 +471,7 @@ var ui = {
   tempDraft: {},     // itemId -> temporary edited recipe clone (僅本次生效)
   mergeMilk: true,
   mergeButter: true,
+  spreadSize: '大',
   expandedMat: {},
   settingsSub: 'materials'
 };
@@ -721,10 +724,37 @@ function renderCategoryView(cat){
     return;
   }
 
+  if (cat.id === 'spread'){
+    html += '<div class="subtabs no-print" style="margin-bottom:8px">' +
+      ['大','中','小'].map(function(sz){
+        var cnt = catItems.filter(function(it){
+          var sl = it.sizeLbl || (it.sizeG===200?'大':(it.sizeG===125?'中':'小'));
+          return sl === sz && num(ui.orderQty[it.id]) > 0;
+        }).length;
+        return '<button type="button" class="subtab ' + (ui.spreadSize===sz?'active':'') + '" data-sp-size="' + sz + '">' + sz + (cnt ? ' (' + cnt + ')' : '') + '</button>';
+      }).join('') +
+    '</div>';
+    catItems = catItems.filter(function(it){
+      var sl = it.sizeLbl || (it.sizeG===200?'大':(it.sizeG===125?'中':(it.sizeG===45?'小':'')));
+      return !sl || sl === ui.spreadSize;
+    });
+    if (catItems.length && !catItems.find(function(it){ return it.id === ui.activeItem[cat.id]; })){
+      ui.activeItem[cat.id] = catItems[0].id;
+      curId = catItems[0].id;
+      item = getWorkingItem(curId);
+      isDirty = !!ui.tempDraft[curId];
+    }
+  }
+
   html += '<div class="item-pills no-print">' + catItems.map(function(it){
     var q = num(ui.orderQty[it.id]);
+    var lbl = it.shortLabel || (it.sizeG ? it.name.replace(/\s*\d+g\s*/g, '') : it.name);
+    if (cat.id === 'spread' && it.sizeG && !it.shortLabel){
+      var szL = it.sizeG===200?'大':(it.sizeG===125?'中':'小');
+      lbl = it.name.replace(/抹醬.*$/,'') + '・' + szL;
+    }
     return '<button type="button" class="ipill ' + (it.id===curId?'active':'') + '" data-item="' + esc(it.id) + '">' +
-      esc(it.name) + (q > 0 ? '<span class="qbadge">' + q + esc(it.unit||cat.unit) + '</span>' : '') + '</button>';
+      esc(lbl) + (q > 0 ? '<span class="qbadge">' + q + esc(it.unit||cat.unit) + '</span>' : '') + '</button>';
   }).join('') + '</div>';
 
   if (item){
@@ -736,7 +766,7 @@ function renderCategoryView(cat){
     html +=
       '<div class="card card-white" style="margin-bottom:0">' +
         '<div class="card-head">' +
-          '<h3 class="card-title">' + esc(item.name) + ' ' +
+          '<h3 class="card-title">' + esc(item.name) + (item.sizeG && item.name.indexOf('g')===-1 ? '（' + item.sizeG + 'g）' : '') + ' ' +
             (isDirty ? '<span class="mode-badge mode-temp">僅本次生效</span>' : '<span class="mode-badge mode-saved">預設配方</span>') +
           '</h3>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap" class="no-print">' +
@@ -821,6 +851,12 @@ function renderCategoryView(cat){
   }
   bindCatHead();
 
+  main.querySelectorAll('[data-sp-size]').forEach(function(b){
+    b.addEventListener('click', function(){
+      ui.spreadSize = b.getAttribute('data-sp-size');
+      renderCategoryView(cat);
+    });
+  });
   main.querySelectorAll('[data-item]').forEach(function(b){
     b.addEventListener('click', function(){ ui.activeItem[cat.id] = b.getAttribute('data-item'); renderCategoryView(cat); });
   });
@@ -1301,7 +1337,7 @@ $('modalSave').addEventListener('click', function(){ if (modalSaveFn) modalSaveF
 $('modalBg').addEventListener('click', function(e){ if (e.target === $('modalBg')) closeModal(); });
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
-  window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js?v=1.0').catch(function(){}); });
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js?v=1.1').catch(function(){}); });
 }
 
 initGate();
