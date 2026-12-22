@@ -214,7 +214,7 @@ tfoot td{background:var(--green-soft);font-weight:800;border-top:2px solid #BCD3
       <div>
         <div class="brand-title">
           <h1>丸烘培</h1>
-          <span class="ver-badge" id="verTop">v1.5</span>
+          <span class="ver-badge" id="verTop">v1.6</span>
         </div>
         <div class="brand-meta">數量換算・比重微調・溫濕度參考</div>
       </div>
@@ -261,7 +261,7 @@ tfoot td{background:var(--green-soft);font-weight:800;border-top:2px solid #BCD3
   <main id="appMain"></main>
 
   <footer class="footer">
-    <div>丸烘培 <span id="verFoot">v1.5</span>｜純本機離線運算，資料儲存於此裝置瀏覽器（建議定期匯出 JSON 備份）</div>
+    <div>丸烘培 <span id="verFoot">v1.6</span>｜純本機離線運算，資料儲存於此裝置瀏覽器（建議定期匯出 JSON 備份）</div>
   </footer>
 </div>
 
@@ -287,7 +287,7 @@ tfoot td{background:var(--green-soft);font-weight:800;border-top:2px solid #BCD3
 (function(){
 'use strict';
 
-var APP_VERSION = 'v1.5';
+var APP_VERSION = 'v1.6';
 var STORE_KEY = 'pppchin9-bakery-v1';
 var GATE_KEY = 'xian-apps-gate-v1';
 var GATE_HASH = '9228d90da73a7e612b0a88642a52cfcabf49f406476a3cbd0bce8132e3232ad1';
@@ -306,37 +306,37 @@ function normName(s){
 
 function buildFactorySeed(){
   var materials = [
-    { name:'鮮奶', cat:'乳品液體', unit:'g', aliases:'牛奶', pricePerG:0.085 },
-    { name:'牛奶', cat:'乳品液體', unit:'g', aliases:'鮮奶', pricePerG:0.085 },
-    { name:'鮮奶油', cat:'乳品液體', unit:'g', aliases:'', pricePerG:0 },
-    { name:'煉乳', cat:'乳品液體', unit:'g', aliases:'', pricePerG:0 },
-    { name:'白美娜', cat:'乳品液體', unit:'g', aliases:'', pricePerG:0.11 },
-    { name:'無鹽奶油', cat:'油脂', unit:'g', aliases:'發酵奶油', pricePerG:0.229 },
-    { name:'發酵奶油', cat:'油脂', unit:'g', aliases:'無鹽奶油', pricePerG:0.4 },
-    { name:'雞蛋', cat:'蛋類', unit:'g', aliases:'', pricePerG:0.14 },
-    { name:'蛋白', cat:'蛋類', unit:'g', aliases:'', pricePerG:0 },
-    { name:'低筋麵粉', cat:'粉類', unit:'g', aliases:'', pricePerG:0.048 },
-    { name:'泡打粉', cat:'粉類', unit:'g', aliases:'', pricePerG:0.2 },
-    { name:'上白糖', cat:'糖類', unit:'g', aliases:'', pricePerG:0.075 },
-    { name:'三温糖', cat:'糖類', unit:'g', aliases:'三溫糖', pricePerG:0.075 },
-    { name:'海藻糖', cat:'糖類', unit:'g', aliases:'', pricePerG:0 },
-    { name:'轉化糖', cat:'糖類', unit:'g', aliases:'', pricePerG:0 },
-    { name:'蜂蜜', cat:'糖類', unit:'g', aliases:'', pricePerG:0.208 },
-    { name:'抹茶粉', cat:'茶粉可可', unit:'g', aliases:'抺茶粉', pricePerG:4.3 },
-    { name:'焙茶粉', cat:'茶粉可可', unit:'g', aliases:'', pricePerG:2.375 },
-    { name:'可可粉', cat:'茶粉可可', unit:'g', aliases:'', pricePerG:0.645 },
-    { name:'伯爵茶葉', cat:'茶粉可可', unit:'g', aliases:'伯蔑茶葉', pricePerG:1.3 },
-    { name:'鐵觀音', cat:'茶粉可可', unit:'g', aliases:'', pricePerG:0 },
-    { name:'泰奶綠', cat:'茶粉可可', unit:'g', aliases:'', pricePerG:0 },
-    { name:'金萱粉', cat:'茶粉可可', unit:'g', aliases:'', pricePerG:0 },
-    { name:'阿華田', cat:'茶粉可可', unit:'g', aliases:'', pricePerG:0 },
-    { name:'白巧克力', cat:'堅果巧克', unit:'g', aliases:'白巧', pricePerG:0 },
-    { name:'巧克力', cat:'堅果巧克', unit:'g', aliases:'', pricePerG:0.5 },
-    { name:'榛果', cat:'堅果巧克', unit:'g', aliases:'', pricePerG:0 },
-    { name:'檸檬皮', cat:'其他', unit:'g', aliases:'', pricePerG:0 },
-    { name:'檸檬汁', cat:'其他', unit:'g', aliases:'', pricePerG:0 },
-    { name:'鹽巴', cat:'其他', unit:'g', aliases:'鹽', pricePerG:0 },
-    { name:'6斯', cat:'待確認', unit:'g', aliases:'', pricePerG:0, pending:true, note:'原表異常項目（疑為上白糖，請手動確認修正）' }
+    { name:'鮮奶', cat:'乳品液體', unit:'g', packUnit:'瓶', packG:1000, packPrice:85, aliases:'牛奶', pricePerG:0.085 },
+    { name:'牛奶', cat:'乳品液體', unit:'g', packUnit:'瓶', packG:1000, packPrice:85, aliases:'鮮奶', pricePerG:0.085 },
+    { name:'鮮奶油', cat:'乳品液體', unit:'g', packUnit:'瓶', packG:1000, packPrice:0, aliases:'', pricePerG:0 },
+    { name:'煉乳', cat:'乳品液體', unit:'g', packUnit:'罐', packG:0, packPrice:0, aliases:'', pricePerG:0 },
+    { name:'白美娜', cat:'乳品液體', unit:'g', packUnit:'罐', packG:454, packPrice:50, aliases:'', pricePerG:0.1101 },
+    { name:'無鹽奶油', cat:'油脂', unit:'g', packUnit:'塊', packG:1812, packPrice:415, aliases:'發酵奶油', pricePerG:0.229 },
+    { name:'發酵奶油', cat:'油脂', unit:'g', packUnit:'塊', packG:500, packPrice:200, aliases:'無鹽奶油', pricePerG:0.4 },
+    { name:'雞蛋', cat:'蛋類', unit:'g', packUnit:'顆', packG:50, packPrice:7, aliases:'', pricePerG:0.14 },
+    { name:'蛋白', cat:'蛋類', unit:'g', packUnit:'顆', packG:0, packPrice:0, aliases:'', pricePerG:0 },
+    { name:'低筋麵粉', cat:'粉類', unit:'g', packUnit:'包', packG:1000, packPrice:48, aliases:'', pricePerG:0.048 },
+    { name:'泡打粉', cat:'粉類', unit:'g', packUnit:'罐', packG:2500, packPrice:500, aliases:'', pricePerG:0.2 },
+    { name:'上白糖', cat:'糖類', unit:'g', packUnit:'包', packG:1000, packPrice:75, aliases:'', pricePerG:0.075 },
+    { name:'三温糖', cat:'糖類', unit:'g', packUnit:'包', packG:1000, packPrice:75, aliases:'三溫糖', pricePerG:0.075 },
+    { name:'海藻糖', cat:'糖類', unit:'g', packUnit:'包', packG:0, packPrice:0, aliases:'', pricePerG:0 },
+    { name:'轉化糖', cat:'糖類', unit:'g', packUnit:'瓶', packG:0, packPrice:0, aliases:'', pricePerG:0 },
+    { name:'蜂蜜', cat:'糖類', unit:'g', packUnit:'桶', packG:2260, packPrice:469, aliases:'', pricePerG:0.2075 },
+    { name:'抹茶粉', cat:'茶粉可可', unit:'g', packUnit:'包', packG:100, packPrice:430, aliases:'抺茶粉', pricePerG:4.3 },
+    { name:'焙茶粉', cat:'茶粉可可', unit:'g', packUnit:'包', packG:1000, packPrice:2375, aliases:'', pricePerG:2.375 },
+    { name:'可可粉', cat:'茶粉可可', unit:'g', packUnit:'包', packG:1000, packPrice:645, aliases:'', pricePerG:0.645 },
+    { name:'伯爵茶葉', cat:'茶粉可可', unit:'g', packUnit:'包', packG:200, packPrice:260, aliases:'伯蔑茶葉', pricePerG:1.3 },
+    { name:'鐵觀音', cat:'茶粉可可', unit:'g', packUnit:'包', packG:0, packPrice:0, aliases:'', pricePerG:0 },
+    { name:'泰奶綠', cat:'茶粉可可', unit:'g', packUnit:'包', packG:0, packPrice:0, aliases:'', pricePerG:0 },
+    { name:'金萱粉', cat:'茶粉可可', unit:'g', packUnit:'包', packG:0, packPrice:0, aliases:'', pricePerG:0 },
+    { name:'阿華田', cat:'茶粉可可', unit:'g', packUnit:'包', packG:0, packPrice:0, aliases:'', pricePerG:0 },
+    { name:'白巧克力', cat:'堅果巧克', unit:'g', packUnit:'包', packG:0, packPrice:0, aliases:'白巧', pricePerG:0 },
+    { name:'巧克力', cat:'堅果巧克', unit:'g', packUnit:'包', packG:500, packPrice:250, aliases:'', pricePerG:0.5 },
+    { name:'榛果', cat:'堅果巧克', unit:'g', packUnit:'包', packG:0, packPrice:0, aliases:'', pricePerG:0 },
+    { name:'檸檬皮', cat:'其他', unit:'g', packUnit:'包', packG:0, packPrice:0, aliases:'', pricePerG:0 },
+    { name:'檸檬汁', cat:'其他', unit:'g', packUnit:'瓶', packG:0, packPrice:0, aliases:'', pricePerG:0 },
+    { name:'鹽巴', cat:'其他', unit:'g', packUnit:'包', packG:0, packPrice:0, aliases:'鹽', pricePerG:0 },
+    { name:'6斯', cat:'待確認', unit:'g', packUnit:'包', packG:0, packPrice:0, aliases:'', pricePerG:0, pending:true, note:'原表異常項目（疑為上白糖，請手動確認修正）' }
   ];
 
   var categories = [
@@ -487,13 +487,38 @@ function r2(v){ return Math.round(num(v) * 100) / 100; }
 function todayISO(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function toast(m){ var t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(function(){ t.classList.remove('show'); }, 2400); }
 
+function getMatUnitPrice(name){
+  var n = normName(name);
+  var m = (DATA.materials || []).find(function(x){ return normName(x.name) === n; });
+  if (!m) return 0;
+  if (num(m.packG) > 0 && num(m.packPrice) > 0) return num(m.packPrice) / num(m.packG);
+  return num(m.pricePerG);
+}
+function fmtCost(v){
+  var n = Math.round(num(v));
+  return n > 0 ? ('$' + n.toLocaleString('zh-TW')) : '—';
+}
+
 function loadData(){
   try {
     var raw = localStorage.getItem(STORE_KEY);
     if (raw){
       var p = JSON.parse(raw);
       if (p && Array.isArray(p.categories) && Array.isArray(p.items)){
-        return Object.assign(buildFactorySeed(), p);
+        var merged = Object.assign(buildFactorySeed(), p);
+        // Backfill packUnit / packG / packPrice from factory seed if missing
+        var fMats = buildFactorySeed().materials;
+        merged.materials = (merged.materials || []).map(function(m){
+          var fm = fMats.find(function(x){ return x.name === m.name; });
+          if (m.packG === undefined && fm){
+            m.packUnit = fm.packUnit || '包';
+            m.packG = fm.packG || 0;
+            m.packPrice = fm.packPrice || 0;
+          }
+          if (num(m.packG) > 0 && num(m.packPrice) > 0) m.pricePerG = num(m.packPrice) / num(m.packG);
+          return m;
+        });
+        return merged;
       }
     }
   } catch(e){}
@@ -773,8 +798,12 @@ function renderCategoryView(cat){
   if (item){
     var qVal = num(ui.orderQty[curId]);
     var baseSum = getBaseSum(item);
-    var totReq = 0;
-    item.ingredients.forEach(function(ing){ totReq += calcReqG(item, ing, qVal); });
+    var totReq = 0, totCost = 0;
+    item.ingredients.forEach(function(ing){
+      var rq = calcReqG(item, ing, qVal);
+      totReq += rq;
+      totCost += rq * getMatUnitPrice(ing.name);
+    });
 
     html +=
       '<div class="card card-white" style="margin-bottom:0">' +
@@ -797,12 +826,13 @@ function renderCategoryView(cat){
         '</div>' +
 
         '<div class="tbl-wrap"><table><thead><tr>' +
-          '<th>材料名稱</th><th class="num">基準克數 (g)</th><th class="num">占比 (%)</th><th class="num">每' + esc(item.unit||cat.unit) + ' (g)</th><th class="num">本次需用量 (g)</th><th class="ctr no-print">刪</th>' +
+          '<th>材料名稱</th><th class="num">基準克數 (g)</th><th class="num">占比 (%)</th><th class="num">每' + esc(item.unit||cat.unit) + ' (g)</th><th class="num">本次需用量 (g)</th><th class="num">預估成本 ($)</th><th class="ctr no-print">刪</th>' +
         '</tr></thead><tbody>' +
         item.ingredients.map(function(ing, idx){
           var pct = baseSum > 0 ? (num(ing.g) / baseSum * 100) : 0;
           var perU = num(item.baseYield) > 0 ? (num(ing.g) / num(item.baseYield)) : 0;
           var req = calcReqG(item, ing, qVal);
+          var rowCost = req * getMatUnitPrice(ing.name);
           var pendingFlag = ing.pending || ing.name === '6斯';
           var eggRow = isEggMat(ing.name);
           var reqDisp = '—';
@@ -818,6 +848,7 @@ function renderCategoryView(cat){
             '<td class="num"><input type="number" step="0.1" min="0" class="tbl-inp" data-ing-pct="' + idx + '" value="' + r1(pct) + '"></td>' +
             '<td class="num" style="color:var(--muted)">' + r2(perU) + '</td>' +
             '<td class="num req-val">' + reqDisp + '</td>' +
+            '<td class="num" style="color:var(--primary-dark);font-weight:700">' + (qVal > 0 ? fmtCost(rowCost) : '—') + '</td>' +
             '<td class="ctr no-print"><button type="button" class="btn btn-sm btn-danger" data-del-ing="' + idx + '">✕</button></td>' +
           '</tr>';
         }).join('') +
@@ -827,6 +858,7 @@ function renderCategoryView(cat){
           '<td class="num">100.0%</td>' +
           '<td class="num">' + (num(item.baseYield)>0?r1(baseSum/num(item.baseYield)):0) + ' g</td>' +
           '<td class="num req-val">' + (qVal > 0 ? r1(totReq) + ' g' : '—') + '</td>' +
+          '<td class="num req-val">' + (qVal > 0 ? fmtCost(totCost) + (totCost>0?'<div style="font-size:10.5px;color:var(--muted)">每'+esc(item.unit||cat.unit)+'約 $'+r1(totCost/qVal)+'</div>':'') : '—') + '</td>' +
           '<td class="no-print"></td>' +
         '</tr></tfoot></table></div>' +
 
@@ -1064,9 +1096,11 @@ function computeTodayPrep(){
       var req = calcReqG(it, ing, q);
       if (req <= 0) return;
       var key = mergeMatName(ing.name);
-      if (!map[key]) map[key] = { name: key, totalG: 0, sources: [] };
+      if (!map[key]) map[key] = { name: key, totalG: 0, totalCost: 0, sources: [] };
+      var cVal = req * getMatUnitPrice(ing.name);
       map[key].totalG += req;
-      map[key].sources.push({ cat: cat ? cat.name : '', item: it.name, qty: q, unit: it.unit || (cat?cat.unit:''), origMat: ing.name, g: req });
+      map[key].totalCost += cVal;
+      map[key].sources.push({ cat: cat ? cat.name : '', item: it.name, qty: q, unit: it.unit || (cat?cat.unit:''), origMat: ing.name, g: req, cost: cVal });
     });
   });
   var rows = Object.keys(map).map(function(k){ return map[k]; });
@@ -1107,7 +1141,8 @@ function renderTodayView(){
   '</div>';
 
   var grandG = prep.rows.reduce(function(s, r){ return s + r.totalG; }, 0);
-  html += '<div class="tbl-wrap"><table><thead><tr><th>材料名稱（點列展開來源明細）</th><th class="num">合併需用量 (g)</th><th class="ctr">筆數</th></tr></thead><tbody>';
+  var grandCost = prep.rows.reduce(function(s, r){ return s + num(r.totalCost); }, 0);
+  html += '<div class="tbl-wrap"><table><thead><tr><th>材料名稱（點列展開來源明細）</th><th class="num">合併需用量 (g)</th><th class="num">預估成本 ($)</th><th class="ctr">筆數</th></tr></thead><tbody>';
   prep.rows.forEach(function(row){
     var exp = !!ui.expandedMat[row.name];
     var eggRow = isEggMat(row.name);
@@ -1115,16 +1150,17 @@ function renderTodayView(){
     html += '<tr data-exp-mat="' + esc(row.name) + '" style="cursor:pointer">' +
       '<td><strong>' + (exp ? '▾ ' : '▸ ') + esc(row.name) + '</strong>' + (eggRow ? ' <span style="font-size:11.5px;color:var(--muted)">(每顆' + getEggW() + 'g)</span>' : '') + '</td>' +
       '<td class="num req-val">' + totalDisp + '</td>' +
+      '<td class="num" style="font-weight:700;color:var(--primary-dark)">' + fmtCost(row.totalCost) + '</td>' +
       '<td class="ctr">' + row.sources.length + '</td></tr>';
     if (exp){
-      html += '<tr><td colspan="3" style="padding:0"><div class="src-list">' +
+      html += '<tr><td colspan="4" style="padding:0"><div class="src-list">' +
         row.sources.map(function(s){
-          return '<div class="src-item"><span>' + esc(s.cat + '・' + s.item) + ' ×' + s.qty + esc(s.unit) + '（' + esc(s.origMat) + '）</span><strong>' + r1(s.g) + ' g</strong></div>';
+          return '<div class="src-item"><span>' + esc(s.cat + '・' + s.item) + ' ×' + s.qty + esc(s.unit) + '（' + esc(s.origMat) + '）</span><strong>' + r1(s.g) + ' g' + (s.cost>0?' / '+fmtCost(s.cost):'') + '</strong></div>';
         }).join('') +
       '</div></td></tr>';
     }
   });
-  html += '</tbody><tfoot><tr><td>總計材料重量</td><td class="num req-val">' + r1(grandG) + ' g</td><td class="ctr">' + prep.rows.length + ' 種</td></tr></tfoot></table></div></div>';
+  html += '</tbody><tfoot><tr><td>總計材料重量與成本</td><td class="num req-val">' + r1(grandG) + ' g</td><td class="num req-val">' + fmtCost(grandCost) + '</td><td class="ctr">' + prep.rows.length + ' 種</td></tr></tfoot></table></div></div>';
 
   main.innerHTML = html;
   bindTodayToggles();
@@ -1199,14 +1235,18 @@ function renderSettingsView(){
     '</div>';
 
   if (ui.settingsSub === 'materials'){
-    html += '<div class="card"><div class="card-head"><h2 class="card-title">材料主檔</h2>' +
+    html += '<div class="card"><div class="card-head"><div><h2 class="card-title">材料主檔</h2><span class="card-sub">填入採購單位（包／瓶／罐／塊）、一包幾克與價格，系統自動算出每克成本並套用至配方</span></div>' +
       '<div style="display:flex;gap:6px"><button type="button" class="btn btn-sm btn-primary" id="btnAddMat">＋新增材料</button>' +
       '<button type="button" class="btn btn-sm btn-danger" id="btnResetFactory">還原初始資料</button></div></div>' +
-      '<div class="tbl-wrap"><table><thead><tr><th>材料名稱</th><th>分類</th><th>別名</th><th>單位</th><th class="num">參考單價($/g)</th><th class="ctr no-print">操作</th></tr></thead><tbody>' +
+      '<div class="tbl-wrap"><table><thead><tr><th>材料名稱</th><th>分類</th><th>別名</th><th class="ctr">單位包</th><th class="num">一包克數 (g)</th><th class="num">價格 ($)</th><th class="num">每克成本 ($/g)</th><th class="ctr no-print">操作</th></tr></thead><tbody>' +
       DATA.materials.map(function(m, idx){
+        var pg = (num(m.packG) > 0 && num(m.packPrice) > 0) ? (num(m.packPrice) / num(m.packG)) : num(m.pricePerG);
         return '<tr><td><strong>' + esc(m.name) + '</strong>' + (m.pending?'<span class="flag-chip">待確認</span>':'') + '</td>' +
-          '<td>' + esc(m.cat||'其他') + '</td><td style="color:var(--muted)">' + esc(m.aliases||'—') + '</td><td>' + esc(m.unit||'g') + '</td>' +
-          '<td class="num">' + (num(m.pricePerG)>0?r2(m.pricePerG):'—') + '</td>' +
+          '<td>' + esc(m.cat||'其他') + '</td><td style="color:var(--muted)">' + esc(m.aliases||'—') + '</td>' +
+          '<td class="ctr">' + esc(m.packUnit||'包') + '</td>' +
+          '<td class="num">' + (num(m.packG)>0?r1(m.packG):'—') + '</td>' +
+          '<td class="num">' + (num(m.packPrice)>0?'$'+num(m.packPrice):'—') + '</td>' +
+          '<td class="num" style="font-weight:800;color:var(--primary-dark)">' + (pg>0?pg.toFixed(3):'—') + '</td>' +
           '<td class="ctr no-print"><button type="button" class="btn btn-sm" data-m-edit="' + idx + '">改</button> <button type="button" class="btn btn-sm btn-danger" data-m-del="' + idx + '">刪</button></td></tr>';
       }).join('') +
       '</tbody></table></div></div>';
@@ -1234,22 +1274,34 @@ function renderSettingsView(){
   if (ui.settingsSub === 'materials'){
     function openMatModal(editIdx){
       var isEd = editIdx !== null && editIdx >= 0;
-      var m = isEd ? DATA.materials[editIdx] : { name:'', cat:'粉類', aliases:'', unit:'g', pricePerG:0 };
+      var m = isEd ? DATA.materials[editIdx] : { name:'', cat:'粉類', aliases:'', unit:'g', packUnit:'包', packG:1000, packPrice:0, pricePerG:0 };
       openModal(isEd ? '編輯材料' : '新增材料',
         '<div class="form-grid">' +
-          '<div class="field"><label>材料名稱</label><input id="mmName" placeholder="如：中筋麵粉、杏仁粉、鹽" value="' + esc(m.name) + '"></div>' +
+          '<div class="field"><label>材料名稱</label><input id="mmName" placeholder="如：中筋麵粉、杏仁粉" value="' + esc(m.name) + '"></div>' +
           '<div class="field"><label>分類</label><input id="mmCat" value="' + esc(m.cat) + '"></div>' +
-          '<div class="field"><label>別名／舊錯字</label><input id="mmAlias" value="' + esc(m.aliases||'') + '"></div>' +
-          '<div class="field"><label>單位</label><input id="mmUnit" value="' + esc(m.unit||'g') + '"></div>' +
-          '<div class="field full"><label>參考單價 ($/g，選填)</label><input id="mmPrice" type="number" step="0.001" value="' + num(m.pricePerG) + '"></div>' +
+          '<div class="field"><label>採購單位包</label><input id="mmPackUnit" list="puList" value="' + esc(m.packUnit||'包') + '"><datalist id="puList"><option value="包"><option value="瓶"><option value="罐"><option value="塊"><option value="桶"><option value="盒"><option value="顆"></datalist></div>' +
+          '<div class="field"><label>一包幾 G (g)</label><input id="mmPackG" type="number" step="1" min="0" value="' + num(m.packG) + '"></div>' +
+          '<div class="field"><label>價格幾元 ($)</label><input id="mmPackPrice" type="number" step="1" min="0" value="' + num(m.packPrice) + '"></div>' +
+          '<div class="field"><label>自動計算每克成本 ($/g)</label><div id="mmAutoPerG" style="height:36px;display:flex;align-items:center;font-weight:800;font-size:15px;color:var(--primary-dark);background:var(--primary-soft);border-radius:9px;padding:0 10px">—</div></div>' +
+          '<div class="field full"><label>別名／舊錯字</label><input id="mmAlias" value="' + esc(m.aliases||'') + '"></div>' +
         '</div>',
         function(){
           var nm = ($('mmName').value||'').trim(); if(!nm){ toast('請填材料名稱'); return; }
-          var obj = { name:nm, cat:$('mmCat').value.trim()||'其他', aliases:$('mmAlias').value.trim(), unit:$('mmUnit').value.trim()||'g', pricePerG:num($('mmPrice').value) };
+          var pG = num($('mmPackG').value);
+          var pP = num($('mmPackPrice').value);
+          var perG = (pG > 0 && pP > 0) ? (pP / pG) : 0;
+          var obj = { name:nm, cat:$('mmCat').value.trim()||'其他', aliases:$('mmAlias').value.trim(), unit:'g', packUnit:$('mmPackUnit').value.trim()||'包', packG:pG, packPrice:pP, pricePerG:perG };
           if (isEd) DATA.materials[editIdx] = obj;
           else DATA.materials.push(obj);
-          saveData(); closeModal(); renderSettingsView(); toast(isEd ? '已更新材料' : '已新增材料');
+          saveData(); closeModal(); renderSettingsView(); toast(isEd ? '已更新材料與成本' : '已新增材料');
         });
+      function updatePerG(){
+        var pG = num($('mmPackG').value), pP = num($('mmPackPrice').value);
+        $('mmAutoPerG').textContent = (pG > 0 && pP > 0) ? ('$ ' + (pP / pG).toFixed(4) + ' / g') : '請填克數與價格';
+      }
+      $('mmPackG').addEventListener('input', updatePerG);
+      $('mmPackPrice').addEventListener('input', updatePerG);
+      updatePerG();
     }
     $('btnAddMat').addEventListener('click', function(){ openMatModal(null); });
     main.querySelectorAll('[data-m-edit]').forEach(function(b){ b.addEventListener('click', function(){ openMatModal(parseInt(b.getAttribute('data-m-edit'),10)); }); });
@@ -1567,7 +1619,7 @@ $('modalSave').addEventListener('click', function(){ if (modalSaveFn) modalSaveF
 $('modalBg').addEventListener('click', function(e){ if (e.target === $('modalBg')) closeModal(); });
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
-  window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js?v=1.5').catch(function(){}); });
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js?v=1.6').catch(function(){}); });
 }
 
 initGate();
