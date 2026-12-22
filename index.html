@@ -214,7 +214,7 @@ tfoot td{background:var(--green-soft);font-weight:800;border-top:2px solid #BCD3
       <div>
         <div class="brand-title">
           <h1>丸烘培</h1>
-          <span class="ver-badge" id="verTop">v1.4</span>
+          <span class="ver-badge" id="verTop">v1.5</span>
         </div>
         <div class="brand-meta">數量換算・比重微調・溫濕度參考</div>
       </div>
@@ -261,7 +261,7 @@ tfoot td{background:var(--green-soft);font-weight:800;border-top:2px solid #BCD3
   <main id="appMain"></main>
 
   <footer class="footer">
-    <div>丸烘培 <span id="verFoot">v1.4</span>｜純本機離線運算，資料儲存於此裝置瀏覽器（建議定期匯出 JSON 備份）</div>
+    <div>丸烘培 <span id="verFoot">v1.5</span>｜純本機離線運算，資料儲存於此裝置瀏覽器（建議定期匯出 JSON 備份）</div>
   </footer>
 </div>
 
@@ -287,7 +287,7 @@ tfoot td{background:var(--green-soft);font-weight:800;border-top:2px solid #BCD3
 (function(){
 'use strict';
 
-var APP_VERSION = 'v1.4';
+var APP_VERSION = 'v1.5';
 var STORE_KEY = 'pppchin9-bakery-v1';
 var GATE_KEY = 'xian-apps-gate-v1';
 var GATE_HASH = '9228d90da73a7e612b0a88642a52cfcabf49f406476a3cbd0bce8132e3232ad1';
@@ -459,7 +459,8 @@ function buildFactorySeed(){
     items: items,
     records: [],
     envRules: envRules,
-    env: { weather:'晴', temp:25, rh:60 }
+    env: { weather:'晴', temp:25, rh:60 },
+    eggWeightG: 50
   };
 }
 
@@ -559,6 +560,17 @@ function ensureDraft(itemId){
   }
   return ui.tempDraft[itemId];
 }
+function isEggMat(name){
+  return normName(name) === '雞蛋';
+}
+function getEggW(){
+  var w = num(DATA.eggWeightG);
+  return w > 0 ? w : 50;
+}
+function fmtEggCount(grams){
+  return r1(num(grams) / getEggW()) + ' 顆';
+}
+
 function isLiquidMat(name){
   var n = normName(name);
   return ['鮮奶','牛奶','鮮奶油','煉乳','白美娜','檸檬汁','蜂蜜','轉化糖'].indexOf(n) > -1;
@@ -792,14 +804,20 @@ function renderCategoryView(cat){
           var perU = num(item.baseYield) > 0 ? (num(ing.g) / num(item.baseYield)) : 0;
           var req = calcReqG(item, ing, qVal);
           var pendingFlag = ing.pending || ing.name === '6斯';
+          var eggRow = isEggMat(ing.name);
+          var reqDisp = '—';
+          if (qVal > 0){
+            reqDisp = eggRow ? (fmtEggCount(req) + '<div style="font-size:11px;color:var(--muted);font-weight:600">約 ' + r1(req) + 'g</div>') : r1(req);
+          }
           return '<tr>' +
             '<td><strong>' + esc(ing.name) + '</strong>' +
+              (eggRow ? ' <span class="no-print" style="font-size:11.5px;color:var(--muted);margin-left:6px">每顆 <input type="number" min="20" max="100" step="1" class="tbl-inp" data-egg-w="1" style="width:50px;padding:2px 4px;font-size:11.5px" value="' + getEggW() + '"> g</span>' : '') +
               (pendingFlag ? '<span class="flag-chip" title="' + esc(ing.note||'待確認') + '">待確認</span> <button type="button" class="btn btn-sm no-print" data-fix-ing="' + idx + '">修正</button>' : '') +
             '</td>' +
             '<td class="num"><input type="number" step="0.1" min="0" class="tbl-inp" data-ing-g="' + idx + '" value="' + r1(ing.g) + '"></td>' +
             '<td class="num"><input type="number" step="0.1" min="0" class="tbl-inp" data-ing-pct="' + idx + '" value="' + r1(pct) + '"></td>' +
             '<td class="num" style="color:var(--muted)">' + r2(perU) + '</td>' +
-            '<td class="num req-val">' + (qVal > 0 ? r1(req) : '—') + '</td>' +
+            '<td class="num req-val">' + reqDisp + '</td>' +
             '<td class="ctr no-print"><button type="button" class="btn btn-sm btn-danger" data-del-ing="' + idx + '">✕</button></td>' +
           '</tr>';
         }).join('') +
@@ -887,6 +905,15 @@ function renderCategoryView(cat){
     var d = ensureDraft(curId); d.wastePct = Math.max(0, num(this.value)); renderCategoryView(cat);
   });
 
+  main.querySelectorAll('[data-egg-w]').forEach(function(inp){
+    inp.addEventListener('change', function(){
+      var v = num(inp.value);
+      DATA.eggWeightG = (v >= 20 && v <= 100) ? v : 50;
+      saveData();
+      renderCategoryView(cat);
+      toast('已更新每顆雞蛋重量：' + DATA.eggWeightG + ' g');
+    });
+  });
   main.querySelectorAll('[data-ing-g]').forEach(function(inp){
     inp.addEventListener('change', function(){
       var d = ensureDraft(curId);
@@ -1065,6 +1092,7 @@ function renderTodayView(){
       '<div class="toggle-row no-print">' +
         '<label><input type="checkbox" class="chk" id="tgMergeMilk" ' + (ui.mergeMilk?'checked':'') + '> 合併顯示 鮮奶 / 牛奶</label>' +
         '<label><input type="checkbox" class="chk" id="tgMergeButter" ' + (ui.mergeButter?'checked':'') + '> 合併顯示 無鹽奶油 / 發酵奶油</label>' +
+        '<label>雞蛋每顆 <input type="number" min="20" max="100" step="1" id="inpTodayEggW" class="tbl-inp" style="width:54px;margin:0 4px" value="' + getEggW() + '"> g</label>' +
       '</div>';
 
   if (!prep.rows.length){
@@ -1082,9 +1110,11 @@ function renderTodayView(){
   html += '<div class="tbl-wrap"><table><thead><tr><th>材料名稱（點列展開來源明細）</th><th class="num">合併需用量 (g)</th><th class="ctr">筆數</th></tr></thead><tbody>';
   prep.rows.forEach(function(row){
     var exp = !!ui.expandedMat[row.name];
+    var eggRow = isEggMat(row.name);
+    var totalDisp = eggRow ? (fmtEggCount(row.totalG) + '<div style="font-size:11px;color:var(--muted);font-weight:600">約 ' + r1(row.totalG) + ' g</div>') : (r1(row.totalG) + ' g');
     html += '<tr data-exp-mat="' + esc(row.name) + '" style="cursor:pointer">' +
-      '<td><strong>' + (exp ? '▾ ' : '▸ ') + esc(row.name) + '</strong></td>' +
-      '<td class="num req-val">' + r1(row.totalG) + ' g</td>' +
+      '<td><strong>' + (exp ? '▾ ' : '▸ ') + esc(row.name) + '</strong>' + (eggRow ? ' <span style="font-size:11.5px;color:var(--muted)">(每顆' + getEggW() + 'g)</span>' : '') + '</td>' +
+      '<td class="num req-val">' + totalDisp + '</td>' +
       '<td class="ctr">' + row.sources.length + '</td></tr>';
     if (exp){
       html += '<tr><td colspan="3" style="padding:0"><div class="src-list">' +
@@ -1151,6 +1181,11 @@ function renderTodayView(){
   function bindTodayToggles(){
     if ($('tgMergeMilk')) $('tgMergeMilk').addEventListener('change', function(){ ui.mergeMilk = this.checked; renderTodayView(); });
     if ($('tgMergeButter')) $('tgMergeButter').addEventListener('change', function(){ ui.mergeButter = this.checked; renderTodayView(); });
+    if ($('inpTodayEggW')) $('inpTodayEggW').addEventListener('change', function(){
+      var v = num(this.value);
+      DATA.eggWeightG = (v >= 20 && v <= 100) ? v : 50;
+      saveData(); renderTodayView();
+    });
   }
 }
 
@@ -1532,7 +1567,7 @@ $('modalSave').addEventListener('click', function(){ if (modalSaveFn) modalSaveF
 $('modalBg').addEventListener('click', function(e){ if (e.target === $('modalBg')) closeModal(); });
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
-  window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js?v=1.4').catch(function(){}); });
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js?v=1.5').catch(function(){}); });
 }
 
 initGate();
