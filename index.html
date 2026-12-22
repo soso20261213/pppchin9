@@ -214,12 +214,13 @@ tfoot td{background:var(--green-soft);font-weight:800;border-top:2px solid #BCD3
       <div>
         <div class="brand-title">
           <h1>丸烘培</h1>
-          <span class="ver-badge" id="verTop">v1.1</span>
+          <span class="ver-badge" id="verTop">v1.2</span>
         </div>
         <div class="brand-meta">數量換算・比重微調・溫濕度參考</div>
       </div>
     </div>
     <div class="toolbar no-print">
+      <button type="button" class="btn btn-warn btn-sm" id="btnVoiceTop">語音加材料</button>
       <button type="button" class="btn btn-green btn-sm" id="btnQuickToday">查看今日總備料</button>
       <button type="button" class="btn btn-sm" id="btnExportJson">匯出 JSON</button>
       <label class="btn btn-sm" style="cursor:pointer">匯入 JSON<input type="file" id="fileImportJson" accept=".json" hidden></label>
@@ -260,7 +261,7 @@ tfoot td{background:var(--green-soft);font-weight:800;border-top:2px solid #BCD3
   <main id="appMain"></main>
 
   <footer class="footer">
-    <div>丸烘培 <span id="verFoot">v1.1</span>｜純本機離線運算，資料儲存於此裝置瀏覽器（建議定期匯出 JSON 備份）</div>
+    <div>丸烘培 <span id="verFoot">v1.2</span>｜純本機離線運算，資料儲存於此裝置瀏覽器（建議定期匯出 JSON 備份）</div>
   </footer>
 </div>
 
@@ -286,7 +287,7 @@ tfoot td{background:var(--green-soft);font-weight:800;border-top:2px solid #BCD3
 (function(){
 'use strict';
 
-var APP_VERSION = 'v1.1';
+var APP_VERSION = 'v1.2';
 var STORE_KEY = 'pppchin9-bakery-v1';
 var GATE_KEY = 'xian-apps-gate-v1';
 var GATE_HASH = '9228d90da73a7e612b0a88642a52cfcabf49f406476a3cbd0bce8132e3232ad1';
@@ -812,7 +813,7 @@ function renderCategoryView(cat){
         '</tr></tfoot></table></div>' +
 
         '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:10px" class="no-print">' +
-          '<button type="button" class="btn btn-sm" id="btnAddIng">＋新增材料至配方</button>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn btn-sm" id="btnAddIng">＋新增材料至配方</button><button type="button" class="btn btn-sm btn-warn" id="btnVoiceIng">語音錄製加材料</button></div>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
             '<button type="button" class="btn btn-sm" id="btnSaveDefault">存為預設配方</button>' +
             '<button type="button" class="btn btn-sm btn-warn" id="btnResetItem">還原原始配方</button>' +
@@ -952,6 +953,7 @@ function renderCategoryView(cat){
         closeModal(); renderCategoryView(cat); toast('已加入「' + nm + '」（僅本次生效）');
       });
   });
+  if ($('btnVoiceIng')) $('btnVoiceIng').addEventListener('click', function(){ openVoiceModal(curId); });
   $('btnDupItem').addEventListener('click', function(){
     var copy = cloneObj(getWorkingItem(curId));
     copy.id = 'it_' + Date.now();
@@ -1299,6 +1301,167 @@ function renderAll(){
   renderMain();
 }
 
+/* ---------- Voice Recording & Auto Ingredient Parser ---------- */
+function parseVoiceIngredients(rawText){
+  var txt = String(rawText || '')
+    .replace(/[，。、；;\n\r]+/g, '\n')
+    .replace(/公克/g, '克')
+    .replace(/（|）/g, ' ')
+    .trim();
+  if (!txt) return [];
+  var results = [];
+  var re = /([\u4e00-\u9fa5A-Za-z][\u4e00-\u9fa5A-Za-z0-9]{0,14}?)\s*(\d+(?:\.\d+)?)\s*(?:克|g|G|公克|毫升|ml|ML|顆|份)?/g;
+  var m;
+  while ((m = re.exec(txt)) !== null){
+    var name = normName(m[1].replace(/^(加|再加|新增|放入|還有|和|跟|以及)/, '').trim());
+    var g = parseFloat(m[2]);
+    if (name && isFinite(g) && g > 0){
+      results.push({ name: name, g: r1(g) });
+    }
+  }
+  return results;
+}
+
+var activeRecog = null;
+function stopActiveRecog(){
+  if (activeRecog){
+    try { activeRecog.stop(); } catch(e){}
+    activeRecog = null;
+  }
+}
+
+function openVoiceModal(defaultItemId){
+  stopActiveRecog();
+  var itemsOpts = DATA.items.map(function(it){
+    var cat = DATA.categories.find(function(c){ return c.id === it.catId; });
+    return '<option value="' + esc(it.id) + '" ' + (it.id === defaultItemId ? 'selected' : '') + '>' + esc((cat ? cat.name + '｜' : '') + it.name) + '</option>';
+  }).join('');
+
+  var body =
+    '<div class="field" style="margin-bottom:10px">' +
+      '<label>要加入哪一個品項配方？</label>' +
+      '<select id="vmTargetItem">' + itemsOpts + '</select>' +
+    '</div>' +
+    '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">' +
+      '<button type="button" class="btn btn-primary btn-sm" id="btnVmToggleRec">開始語音錄製</button>' +
+      '<button type="button" class="btn btn-sm" id="btnVmDlTxt">下載文字檔 (.txt)</button>' +
+      '<span id="vmStatus" style="font-size:12px;color:var(--muted)">支援中文口述，如：無鹽奶油 200 克、雞蛋 180 克</span>' +
+    '</div>' +
+    '<div class="field" style="margin-bottom:10px">' +
+      '<label>語音轉文字內容（可手動編輯或貼上）</label>' +
+      '<textarea id="vmTranscript" rows="4" placeholder="按「開始語音錄製」直接唸出材料與克數..."></textarea>' +
+    '</div>' +
+    '<div id="vmParsedBox" style="font-size:12.5px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px 10px;max-height:170px;overflow-y:auto">尚未辨識到材料。</div>';
+
+  openModal('語音錄製轉文字・自動加入材料', body, function(){
+    stopActiveRecog();
+    var targetId = $('vmTargetItem').value;
+    var parsed = parseVoiceIngredients($('vmTranscript').value);
+    if (!targetId){ toast('請選擇品項'); return; }
+    if (!parsed.length){ toast('尚未辨識出任何「材料＋克數」'); return; }
+    var draft = ensureDraft(targetId);
+    parsed.forEach(function(p){
+      draft.ingredients.push({ name: p.name, g: p.g });
+      if (!DATA.materials.find(function(m){ return m.name === p.name; })){
+        DATA.materials.push({ name: p.name, cat:'其他', unit:'g', aliases:'', pricePerG:0 });
+      }
+    });
+    saveData();
+    var targetItem = getItemById(targetId);
+    if (targetItem){ ui.activeItem[targetItem.catId] = targetId; ui.tab = targetItem.catId; }
+    closeModal();
+    renderAll();
+    toast('已自動加入 ' + parsed.length + ' 筆材料至「' + (targetItem ? targetItem.name : '') + '」（點「存為預設配方」可永久保存）');
+  }, '確認加入配方');
+
+  function refreshParsed(){
+    var list = parseVoiceIngredients($('vmTranscript').value);
+    if (!list.length){
+      $('vmParsedBox').innerHTML = '<span style="color:var(--muted)">尚未辨識到「材料＋克數」，請唸如：低筋麵粉 180 克、砂糖 100 克</span>';
+      return;
+    }
+    $('vmParsedBox').innerHTML =
+      '<div style="font-weight:800;color:var(--green-dark);margin-bottom:4px">✓ 已自動辨識 ' + list.length + ' 筆材料：</div>' +
+      list.map(function(p){
+        return '<div style="display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px dotted #dfd3c3"><strong>' + esc(p.name) + '</strong><span>' + p.g + ' g</span></div>';
+      }).join('');
+  }
+  $('vmTranscript').addEventListener('input', refreshParsed);
+
+  $('btnVmDlTxt').addEventListener('click', function(){
+    var txt = String($('vmTranscript').value || '').trim();
+    if (!txt){ toast('目前沒有文字內容可下載'); return; }
+    var blob = new Blob(['\uFEFF' + txt], { type:'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '丸烘培_語音紀錄_' + todayISO() + '.txt';
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+    toast('已下載文字檔 (.txt)');
+  });
+
+  var recBtn = $('btnVmToggleRec');
+  var statusEl = $('vmStatus');
+  var isRec = false;
+  var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  recBtn.addEventListener('click', function(){
+    if (!SpeechRec){
+      statusEl.textContent = '此瀏覽器不支援語音辨識，建議使用 Chrome / Edge，或直接貼上文字。';
+      statusEl.style.color = '#B03A2E';
+      return;
+    }
+    if (isRec){
+      stopActiveRecog();
+      isRec = false;
+      recBtn.textContent = '開始語音錄製';
+      recBtn.className = 'btn btn-primary btn-sm';
+      statusEl.textContent = '已停止錄音';
+      return;
+    }
+    var recog = new SpeechRec();
+    recog.lang = 'zh-TW';
+    recog.continuous = true;
+    recog.interimResults = true;
+    var baseTxt = $('vmTranscript').value ? ($('vmTranscript').value.trim() + '\n') : '';
+    var finalAcc = '';
+
+    recog.onstart = function(){
+      isRec = true;
+      recBtn.textContent = '停止錄音';
+      recBtn.className = 'btn btn-danger btn-sm';
+      statusEl.textContent = '錄音中…請直接說出材料與克數';
+      statusEl.style.color = '#B03A2E';
+    };
+    recog.onresult = function(ev){
+      var interim = '';
+      for (var i = ev.resultIndex; i < ev.results.length; i++){
+        var piece = ev.results[i][0].transcript;
+        if (ev.results[i].isFinal) finalAcc += piece;
+        else interim += piece;
+      }
+      $('vmTranscript').value = baseTxt + finalAcc + interim;
+      refreshParsed();
+    };
+    recog.onerror = function(ev){
+      statusEl.textContent = '語音辨識提示：' + (ev.error === 'not-allowed' ? '請允許麥克風權限' : ev.error);
+      isRec = false;
+      recBtn.textContent = '開始語音錄製';
+      recBtn.className = 'btn btn-primary btn-sm';
+    };
+    recog.onend = function(){
+      isRec = false;
+      recBtn.textContent = '開始語音錄製';
+      recBtn.className = 'btn btn-primary btn-sm';
+      if (statusEl.textContent.indexOf('錄音中') === 0) statusEl.textContent = '錄音完成，請確認辨識結果。';
+      statusEl.style.color = '';
+      refreshParsed();
+    };
+    activeRecog = recog;
+    try { recog.start(); } catch(e){ statusEl.textContent = '啟動麥克風失敗'; }
+  });
+}
+
 /* ---------- Global Events ---------- */
 document.querySelectorAll('#wPills .w-pill').forEach(function(b){
   b.addEventListener('click', function(){ DATA.env.weather = b.getAttribute('data-w'); saveData(); renderEnvBar(); });
@@ -1310,6 +1473,11 @@ $('btnClearQty').addEventListener('click', function(){
   ui.orderQty = {}; renderAll(); toast('已清空今日數量');
 });
 $('btnQuickToday').addEventListener('click', function(){ ui.tab = 'today'; renderAll(); });
+if ($('btnVoiceTop')) $('btnVoiceTop').addEventListener('click', function(){
+  var curCat = DATA.categories.find(function(c){ return c.id === ui.tab; });
+  var defId = (curCat && ui.activeItem[curCat.id]) ? ui.activeItem[curCat.id] : (DATA.items[0] ? DATA.items[0].id : '');
+  openVoiceModal(defId);
+});
 $('btnPrint').addEventListener('click', function(){ window.print(); });
 $('btnExportJson').addEventListener('click', function(){
   var blob = new Blob([JSON.stringify(DATA, null, 2)], { type:'application/json;charset=utf-8' });
@@ -1331,13 +1499,13 @@ $('fileImportJson').addEventListener('change', function(e){
   rd.readAsText(f, 'utf-8');
 });
 
-$('modalClose').addEventListener('click', closeModal);
-$('modalCancel').addEventListener('click', closeModal);
+$('modalClose').addEventListener('click', function(){ stopActiveRecog(); closeModal(); });
+$('modalCancel').addEventListener('click', function(){ stopActiveRecog(); closeModal(); });
 $('modalSave').addEventListener('click', function(){ if (modalSaveFn) modalSaveFn(); });
 $('modalBg').addEventListener('click', function(e){ if (e.target === $('modalBg')) closeModal(); });
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
-  window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js?v=1.1').catch(function(){}); });
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js?v=1.2').catch(function(){}); });
 }
 
 initGate();
