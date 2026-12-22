@@ -1,4 +1,6 @@
-const CACHE = 'pppchin9-bakery-v1.6';
+// 同網域的 App 共用快取空間：只清自己前綴的舊快取，不動其他 App
+const PREFIX = 'pppchin9-bakery-';
+const CACHE = 'pppchin9-bakery-v1.7';
 const ASSETS = [
   './',
   './index.html',
@@ -15,7 +17,7 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())
+    caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith(PREFIX) && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())
   );
 });
 
