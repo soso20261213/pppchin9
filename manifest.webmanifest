@@ -1,0 +1,23 @@
+{
+  "name": "丸烘培",
+  "short_name": "丸烘培",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#8C5A3C",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icons/icon.png?v=1.0",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/apple-touch-icon.png?v=1.0",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

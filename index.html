@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="googlebot" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#8C5A3C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="丸烘培">
+<title>丸烘培</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon.png?v=1.0">
+<link rel="apple-touch-icon" sizes="512x512" href="icons/apple-touch-icon.png?v=1.0">
+<style>
+:root{
+  --bg:#FAF7F2;
+  --card:#F2EAE0;
+  --panel:#FFFFFF;
+  --border:#E0D3C3;
+  --border-strong:#C8B6A0;
+  --primary:#8C5A3C;
+  --primary-dark:#6E432A;
+  --primary-soft:#F5E8DC;
+  --green:#6B8E6B;
+  --green-dark:#4D6D4D;
+  --green-soft:#EBF3EB;
+  --warn:#C97A2B;
+  --warn-soft:#FDF2E4;
+  --danger:#B03A2E;
+  --danger-soft:#FCEBE9;
+  --ink:#2E241E;
+  --muted:#736154;
+  --radius:14px;
+  --shadow:0 2px 10px rgba(46,36,30,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+
+/* Shared Password Gate */
+#xian-gate{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+#xian-gate.hidden{display:none}
+.gate-card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:30px 26px;width:100%;max-width:340px;text-align:center;box-shadow:0 12px 36px rgba(46,36,30,.12)}
+.gate-logo{width:76px;height:76px;border-radius:18px;overflow:hidden;margin:0 auto 14px;box-shadow:0 4px 12px rgba(47,82,51,.18)}
+.gate-logo img{width:100%;height:100%;display:block}
+.gate-title{font-size:21px;font-weight:800;margin:0 0 6px}
+.gate-sub{font-size:13px;color:var(--muted);margin:0 0 18px}
+.gate-input{width:100%;padding:12px 14px;border:1.5px solid var(--border-strong);border-radius:12px;background:#fff;text-align:center;font-size:18px;letter-spacing:6px;outline:none}
+.gate-input:focus{border-color:var(--primary)}
+.gate-btn{margin-top:12px;width:100%;padding:12px;border:none;border-radius:12px;background:var(--primary);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.gate-btn:hover{background:var(--primary-dark)}
+.gate-err{color:var(--danger);font-size:12.5px;min-height:18px;margin-top:8px}
+
+/* Layout */
+.wrap{max-width:1260px;margin:0 auto;padding:12px 14px 80px}
+.topbar{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:var(--shadow);margin-bottom:10px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{width:48px;height:48px;border-radius:12px;overflow:hidden;flex-shrink:0;box-shadow:0 2px 6px rgba(47,82,51,.18)}
+.brand-icon img{width:100%;height:100%;display:block}
+.brand-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.brand-title h1{margin:0;font-size:21px;font-weight:800;letter-spacing:.5px}
+.ver-badge{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--green-soft);color:var(--green-dark);font-size:11.5px;font-weight:700;border:1px solid #BCD3BC}
+.brand-meta{font-size:12.5px;color:var(--muted);margin-top:2px}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.btn{padding:7px 12px;border-radius:10px;border:1px solid var(--border-strong);background:var(--panel);color:var(--ink);font-size:12.5px;font-weight:700;cursor:pointer;transition:.15s;white-space:nowrap}
+.btn:hover{background:var(--primary-soft)}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-green{background:var(--green);border-color:var(--green);color:#fff}
+.btn-green:hover{background:var(--green-dark)}
+.btn-warn{background:var(--warn-soft);border-color:#E5B883;color:#8F5213}
+.btn-warn:hover{background:#FBE5C8}
+.btn-danger{background:var(--danger-soft);border-color:#E6AFA9;color:var(--danger)}
+.btn-danger:hover{background:#F7D7D3}
+.btn-sm{padding:4px 9px;font-size:12px;border-radius:8px}
+
+/* Weather & Environment Bar */
+.env-bar{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;margin-bottom:10px;box-shadow:var(--shadow)}
+.env-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.env-group{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
+.env-group input,.env-group select{padding:5px 8px;border:1px solid var(--border-strong);border-radius:8px;background:#fff;width:72px;text-align:center;font-weight:700}
+.env-group select{width:auto;padding:5px 10px}
+.w-pills{display:flex;gap:4px}
+.w-pill{padding:4px 10px;border-radius:999px;border:1px solid var(--border-strong);background:var(--bg);font-size:12.5px;font-weight:700;cursor:pointer}
+.w-pill.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.env-tips{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.tip-chip{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:7px 11px;border-radius:10px;font-size:12.5px;border:1px solid #E5B883;background:var(--warn-soft);color:#75410B}
+.tip-chip.hist{border-color:#B4CDB4;background:var(--green-soft);color:#2F4D2F}
+
+/* Dynamic Tabs */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;margin-bottom:8px;scrollbar-width:thin}
+.tab{flex-shrink:0;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--muted);font-weight:700;font-size:13.5px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.tab:hover{color:var(--ink);background:var(--card)}
+.tab.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.tab.sys{border-color:#BFD2BF;background:var(--green-soft);color:var(--green-dark)}
+.tab.sys.active{background:var(--green);border-color:var(--green);color:#fff}
+.tab.add-cat{border-style:dashed;color:var(--primary);background:transparent}
+.tab-cnt{font-size:11px;padding:1px 6px;border-radius:999px;background:rgba(0,0,0,.09)}
+.tab.active .tab-cnt{background:rgba(255,255,255,.26)}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card-white{background:var(--panel)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.card-title{margin:0;font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card-sub{font-size:12px;color:var(--muted)}
+
+/* Item Pills */
+.item-pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.ipill{padding:6px 12px;border-radius:10px;border:1px solid var(--border-strong);background:var(--panel);font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.ipill:hover{background:var(--primary-soft)}
+.ipill.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.ipill .qbadge{font-size:11px;padding:1px 6px;border-radius:999px;background:var(--green-soft);color:var(--green-dark);font-weight:800}
+.ipill.active .qbadge{background:#fff;color:var(--primary-dark)}
+
+/* Calc Controls */
+.ctrl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.field{display:flex;flex-direction:column;gap:3px}
+.field label{font-size:11.5px;font-weight:700;color:var(--muted)}
+.field input,.field select,.field textarea{padding:7px 9px;border:1px solid var(--border-strong);border-radius:9px;background:#fff;outline:none;font-size:13.5px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary)}
+.field.full{grid-column:1/-1}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 10px}
+
+.mode-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800}
+.mode-temp{background:var(--warn-soft);border:1px solid #E5B883;color:#8F5213}
+.mode-saved{background:var(--green-soft);border:1px solid #B4CDB4;color:var(--green-dark)}
+
+/* Tables */
+.tbl-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:10px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.4}
+th,td{padding:8px 10px;border-bottom:1px solid #EFE6DA;text-align:left;vertical-align:middle}
+th{background:#EFE4D6;font-weight:800;color:var(--ink);white-space:nowrap}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.ctr,th.ctr{text-align:center}
+tbody tr:nth-child(even){background:#FCF9F5}
+tbody tr:hover{background:#F6EDE2}
+tfoot td{background:var(--green-soft);font-weight:800;border-top:2px solid #BCD3BC}
+.tbl-inp{width:78px;padding:4px 6px;border:1px solid var(--border-strong);border-radius:7px;text-align:right;background:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+.tbl-inp:focus{border-color:var(--primary);outline:none}
+.req-val{font-weight:800;color:var(--primary-dark);font-size:14.5px}
+
+.flag-chip{display:inline-block;padding:1px 7px;border-radius:999px;background:var(--warn-soft);border:1px solid #E5B883;color:#8F5213;font-size:11px;font-weight:800;margin-left:5px}
+.src-list{padding:8px 14px;background:#FAF5ED;border-top:1px dashed var(--border-strong);font-size:12.5px;color:var(--muted)}
+.src-item{display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px dotted #E5D9C9}
+.src-item:last-child{border-bottom:none}
+
+.toggle-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:13px;font-weight:700;margin-bottom:10px}
+.toggle-row label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;background:var(--panel);padding:5px 10px;border-radius:999px;border:1px solid var(--border)}
+.chk{width:16px;height:16px;accent-color:var(--green);cursor:pointer}
+
+/* Subtabs */
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.subtab{padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--panel);font-size:12.5px;font-weight:700;cursor:pointer}
+.subtab.active{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;z-index:9000;background:rgba(46,36,30,.45);display:none;align-items:center;justify-content:center;padding:16px}
+.modal-bg.open{display:flex}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;box-shadow:0 16px 40px rgba(0,0,0,.22)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.modal-head h3{margin:0;font-size:16.5px;font-weight:800}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+
+/* Lock FAB & Toast */
+#btnLockFab{position:fixed;right:14px;bottom:14px;z-index:8000;padding:7px 13px;border-radius:999px;border:1px solid var(--border-strong);background:var(--panel);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.1)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);z-index:9999;background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.footer{margin-top:20px;text-align:center;font-size:12px;color:var(--muted)}
+.empty{text-align:center;padding:28px 16px;color:var(--muted)}
+.hidden{display:none!important}
+
+@media (max-width:720px){
+  .wrap{padding:8px 8px 76px}
+  .topbar{padding:10px 12px}
+  .form-grid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .tbl-inp{width:64px}
+}
+@page{size:A4 portrait;margin:10mm}
+@media print{
+  body{background:#fff;color:#000}
+  #xian-gate,#btnLockFab,#toast,.toolbar,.tabs,.subtabs,.no-print,.modal-bg,.env-tips{display:none!important}
+  .wrap{max-width:none;padding:0}
+  .card,.topbar,.env-bar{background:#fff;border-color:#ccc;box-shadow:none}
+  .tbl-wrap{overflow:visible;border-color:#ccc}
+  table{font-size:11px}
+  th{background:#eee!important;color:#000}
+  tr{break-inside:avoid}
+}
+</style>
+<script src="vendor/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<div id="xian-gate">
+  <div class="gate-card">
+    <div class="gate-logo"><img src="icons/icon.png?v=1.0" alt="料"></div>
+    <h2 class="gate-title">丸烘培</h2>
+    <p class="gate-sub">請輸入密碼解鎖（本機裝置會記住）</p>
+    <input id="gateInput" class="gate-input" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••">
+    <button id="gateBtn" class="gate-btn" type="button">解鎖進入</button>
+    <div id="gateErr" class="gate-err"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon"><img src="icons/icon.png?v=1.0" alt="料"></div>
+      <div>
+        <div class="brand-title">
+          <h1>丸烘培</h1>
+          <span class="ver-badge" id="verTop">v1.0</span>
+        </div>
+        <div class="brand-meta">數量換算・比重微調・溫濕度參考</div>
+      </div>
+    </div>
+    <div class="toolbar no-print">
+      <button type="button" class="btn btn-green btn-sm" id="btnQuickToday">查看今日總備料</button>
+      <button type="button" class="btn btn-sm" id="btnExportJson">匯出 JSON</button>
+      <label class="btn btn-sm" style="cursor:pointer">匯入 JSON<input type="file" id="fileImportJson" accept=".json" hidden></label>
+      <button type="button" class="btn btn-sm" id="btnPrint">列印</button>
+    </div>
+  </header>
+
+  <!-- Persistent Weather / Temp / Humidity Bar -->
+  <section class="env-bar" id="envBar">
+    <div class="env-row">
+      <div class="env-group">
+        <span>天氣</span>
+        <div class="w-pills" id="wPills">
+          <button type="button" class="w-pill" data-w="晴">晴</button>
+          <button type="button" class="w-pill" data-w="陰">陰</button>
+          <button type="button" class="w-pill" data-w="雨">雨</button>
+        </div>
+      </div>
+      <div class="env-group">
+        <label for="envTemp">室溫</label>
+        <input id="envTemp" type="number" step="0.5">
+        <span>°C</span>
+      </div>
+      <div class="env-group">
+        <label for="envRh">相對濕度</label>
+        <input id="envRh" type="number" step="1" min="0" max="100">
+        <span>%</span>
+      </div>
+      <button type="button" class="btn btn-sm btn-warn no-print" id="btnClearQty">清空今日數量</button>
+    </div>
+    <div class="env-tips" id="envTips"></div>
+  </section>
+
+  <!-- Dynamic Category Tabs -->
+  <nav class="tabs no-print" id="mainTabs"></nav>
+
+  <!-- Main Content -->
+  <main id="appMain"></main>
+
+  <footer class="footer">
+    <div>丸烘培 <span id="verFoot">v1.0</span>｜純本機離線運算，資料儲存於此裝置瀏覽器（建議定期匯出 JSON 備份）</div>
+  </footer>
+</div>
+
+<!-- Modal -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">視窗</h3>
+      <button type="button" class="btn btn-sm" id="modalClose">關閉</button>
+    </div>
+    <div id="modalBody"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="modalCancel">取消</button>
+      <button type="button" class="btn btn-primary" id="modalSave">儲存</button>
+    </div>
+  </div>
+</div>
+
+<button type="button" id="btnLockFab" class="no-print">鎖定</button>
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+var APP_VERSION = 'v1.0';
+var STORE_KEY = 'pppchin9-bakery-v1';
+var GATE_KEY = 'xian-apps-gate-v1';
+var GATE_HASH = '9228d90da73a7e612b0a88642a52cfcabf49f406476a3cbd0bce8132e3232ad1';
+
+/* ---------- Initial Aliases & Seed Data (from 朱二材料1.csv & 朱二材料.csv) ---------- */
+var ALIAS_FIX = {
+  '伯蔑茶葉': '伯爵茶葉',
+  '抺茶粉': '抹茶粉',
+  '白巧': '白巧克力'
+};
+
+function normName(s){
+  var t = String(s || '').trim();
+  return ALIAS_FIX[t] || t;
+}
+
+function buildFactorySeed(){
+  var materials = [
+    { name:'鮮奶', cat:'乳品液體', unit:'g', aliases:'牛奶', pricePerG:0.085 },
+    { name:'牛奶', cat:'乳品液體', unit:'g', aliases:'鮮奶', pricePerG:0.085 },
+    { name:'鮮奶油', cat:'乳品液體', unit:'g', aliases:'', pricePerG:0 },
+    { name:'煉乳', cat:'乳品液體', unit:'g', aliases:'', pricePerG:0 },
+    { name:'白美娜', cat:'乳品液體', unit:'g', aliases:'', pricePerG:0.11 },
+    { name:'無鹽奶油', cat:'油脂', unit:'g', aliases:'發酵奶油', pricePerG:0.229 },
+    { name:'發酵奶油', cat:'油脂', unit:'g', aliases:'無鹽奶油', pricePerG:0.4 },
+    { name:'雞蛋', cat:'蛋類', unit:'g', aliases:'', pricePerG:0.14 },
+    { name:'蛋白', cat:'蛋類', unit:'g', aliases:'', pricePerG:0 },
+    { name:'低筋麵粉', cat:'粉類', unit:'g', aliases:'', pricePerG:0.048 },
+    { name:'泡打粉', cat:'粉類', unit:'g', aliases:'', pricePerG:0.2 },
+    { name:'上白糖', cat:'糖類', unit:'g', aliases:'', pricePerG:0.075 },
+    { name:'三温糖', cat:'糖類', unit:'g', aliases:'三溫糖', pricePerG:0.075 },
+    { name:'海藻糖', cat:'糖類', unit:'g', aliases:'', pricePerG:0 },
+    { name:'轉化糖', cat:'糖類', unit:'g', aliases:'', pricePerG:0 },
+    { name:'蜂蜜', cat:'糖類', unit:'g', aliases:'', pricePerG:0.208 },
+    { name:'抹茶粉', cat:'茶粉可可', unit:'g', aliases:'抺茶粉', pricePerG:4.3 },
+    { name:'焙茶粉', cat:'茶粉可可', unit:'g', aliases:'', pricePerG:2.375 },
+    { name:'可可粉', cat:'茶粉可可', unit:'g', aliases:'', pricePerG:0.645 },
+    { name:'伯爵茶葉', cat:'茶粉可可', unit:'g', aliases:'伯蔑茶葉', pricePerG:1.3 },
+    { name:'鐵觀音', cat:'茶粉可可', unit:'g', aliases:'', pricePerG:0 },
+    { name:'泰奶綠', cat:'茶粉可可', unit:'g', aliases:'', pricePerG:0 },
+    { name:'金萱粉', cat:'茶粉可可', unit:'g', aliases:'', pricePerG:0 },
+    { name:'阿華田', cat:'茶粉可可', unit:'g', aliases:'', pricePerG:0 },
+    { name:'白巧克力', cat:'堅果巧克', unit:'g', aliases:'白巧', pricePerG:0 },
+    { name:'巧克力', cat:'堅果巧克', unit:'g', aliases:'', pricePerG:0.5 },
+    { name:'榛果', cat:'堅果巧克', unit:'g', aliases:'', pricePerG:0 },
+    { name:'檸檬皮', cat:'其他', unit:'g', aliases:'', pricePerG:0 },
+    { name:'檸檬汁', cat:'其他', unit:'g', aliases:'', pricePerG:0 },
+    { name:'鹽巴', cat:'其他', unit:'g', aliases:'鹽', pricePerG:0 },
+    { name:'6斯', cat:'待確認', unit:'g', aliases:'', pricePerG:0, pending:true, note:'原表異常項目（疑為上白糖，請手動確認修正）' }
+  ];
+
+  var categories = [
+    { id:'spread', name:'抹醬', unit:'瓶', system:false },
+    { id:'pangbei', name:'胖貝', unit:'顆', system:false },
+    { id:'xiaobei', name:'小貝', unit:'顆', system:false },
+    { id:'pound', name:'磅蛋糕', unit:'條', system:false },
+    { id:'financier', name:'費南雪', unit:'條', system:false }
+  ];
+
+  function spreadIngs(flavor){
+    if (flavor === '抹茶') return [
+      {name:'鮮奶',g:110},{name:'鮮奶油',g:60},{name:'三温糖',g:10},{name:'煉乳',g:30},{name:'抹茶粉',g:11},{name:'白巧克力',g:20},{name:'海藻糖',g:10}
+    ];
+    if (flavor === '焙茶') return [
+      {name:'鮮奶',g:100},{name:'鮮奶油',g:70},{name:'三温糖',g:22},{name:'煉乳',g:20},{name:'焙茶粉',g:10},{name:'海藻糖',g:10}
+    ];
+    if (flavor === '可可') return [
+      {name:'鮮奶',g:120},{name:'鮮奶油',g:50},{name:'三温糖',g:30},{name:'煉乳',g:20},{name:'可可粉',g:30},{name:'巧克力',g:40},{name:'榛果',g:25},{name:'海藻糖',g:5}
+    ];
+    // 伯爵奶茶
+    return [
+      {name:'鮮奶',g:160},{name:'鮮奶油',g:70},{name:'三温糖',g:17},{name:'煉乳',g:30},{name:'伯爵茶葉',g:6},{name:'海藻糖',g:5}
+    ];
+  }
+
+  var items = [];
+  // 抹醬 (45g / 125g / 200g)
+  var spreadDefs = [
+    { size:45, flavor:'抹茶', baseW:140, q:0 },
+    { size:45, flavor:'焙茶', baseW:150, q:0 },
+    { size:45, flavor:'可可', baseW:190, q:0 },
+    { size:45, flavor:'伯爵奶茶', baseW:130, q:0 },
+    { size:125, flavor:'抹茶', baseW:140, q:0 },
+    { size:125, flavor:'焙茶', baseW:150, q:0 },
+    { size:125, flavor:'可可', baseW:190, q:0 },
+    { size:125, flavor:'伯爵奶茶', baseW:130, q:0 },
+    { size:200, flavor:'抹茶', baseW:140, q:0 },
+    { size:200, flavor:'焙茶', baseW:150, q:0 },
+    { size:200, flavor:'可可', baseW:170, q:0 },
+    { size:200, flavor:'伯爵奶茶', baseW:130, q:0 }
+  ];
+  spreadDefs.forEach(function(sd, idx){
+    var ings = spreadIngs(sd.flavor);
+    if (sd.size >= 125 && sd.flavor === '伯爵奶茶'){
+      ings = ings.map(function(x){ return x.name === '三温糖' ? {name:x.name, g:20} : x; });
+    }
+    items.push({
+      id:'sp_' + idx,
+      catId:'spread',
+      name: sd.flavor + '抹醬 ' + sd.size + 'g',
+      unit:'瓶',
+      baseYield: sd.baseW / sd.size, // how many bottles the base batch yields
+      baseWeight: sd.baseW,
+      sizeG: sd.size,
+      wastePct: 5,
+      ingredients: ings
+    });
+  });
+
+  // 胖貝
+  [
+    { name:'蜂蜜檸檬(胖)', yield:25, ings:[{name:'無鹽奶油',g:200},{name:'雞蛋',g:180},{name:'上白糖',g:130},{name:'低筋麵粉',g:210},{name:'蜂蜜',g:35},{name:'檸檬皮',g:2},{name:'鹽巴',g:1},{name:'泡打粉',g:8.5},{name:'檸檬汁',g:15},{name:'海藻糖',g:15}] },
+    { name:'小山園抹茶(胖)', yield:25, ings:[{name:'無鹽奶油',g:200},{name:'雞蛋',g:200},{name:'上白糖',g:105},{name:'低筋麵粉',g:170},{name:'蜂蜜',g:18},{name:'抹茶粉',g:15},{name:'鹽巴',g:1},{name:'泡打粉',g:9},{name:'三温糖',g:15},{name:'海藻糖',g:15}] },
+    { name:'可可(胖)', yield:26, ings:[{name:'無鹽奶油',g:200},{name:'雞蛋',g:200},{name:'上白糖',g:115},{name:'低筋麵粉',g:170},{name:'蜂蜜',g:18},{name:'可可粉',g:20},{name:'鹽巴',g:1},{name:'泡打粉',g:6},{name:'三温糖',g:10},{name:'海藻糖',g:15},{name:'巧克力',g:20}] },
+    { name:'伯爵奶茶(胖)', yield:29, ings:[{name:'無鹽奶油',g:200},{name:'雞蛋',g:200},{name:'上白糖',g:130},{name:'低筋麵粉',g:180},{name:'牛奶',g:80},{name:'煉乳',g:25},{name:'泡打粉',g:8},{name:'伯爵茶葉',g:10},{name:'海藻糖',g:15}] },
+    { name:'焙茶(胖)', yield:28, ings:[{name:'無鹽奶油',g:200},{name:'雞蛋',g:200},{name:'上白糖',g:130},{name:'低筋麵粉',g:180},{name:'牛奶',g:80},{name:'煉乳',g:25},{name:'泡打粉',g:7},{name:'焙茶粉',g:17},{name:'海藻糖',g:15}] },
+    { name:'鐵觀音奶茶(胖)', yield:28, ings:[{name:'無鹽奶油',g:200},{name:'雞蛋',g:200},{name:'上白糖',g:130},{name:'低筋麵粉',g:180},{name:'牛奶',g:80},{name:'煉乳',g:6},{name:'泡打粉',g:8},{name:'鐵觀音',g:17},{name:'海藻糖',g:15}] },
+    { name:'泰奶綠(胖)', yield:28, ings:[{name:'無鹽奶油',g:200},{name:'雞蛋',g:200},{name:'上白糖',g:130},{name:'低筋麵粉',g:180},{name:'泰奶綠',g:10},{name:'泡打粉',g:8},{name:'牛奶',g:80},{name:'煉乳',g:25},{name:'海藻糖',g:15}] },
+    { name:'阿華田(胖)', yield:33, ings:[{name:'無鹽奶油',g:200},{name:'雞蛋',g:200},{name:'上白糖',g:130},{name:'低筋麵粉',g:190},{name:'牛奶',g:80},{name:'泡打粉',g:10},{name:'阿華田',g:100},{name:'煉乳',g:25},{name:'海藻糖',g:15}] }
+  ].forEach(function(it, i){
+    var bw = it.ings.reduce(function(s,x){ return s + x.g; }, 0);
+    items.push({ id:'pb_' + i, catId:'pangbei', name:it.name, unit:'顆', baseYield:it.yield, baseWeight:Math.round(bw*10)/10, wastePct:5, ingredients:it.ings });
+  });
+
+  // 小貝
+  [
+    { name:'蜂蜜檸檬(小)', yield:24, ings:[{name:'無鹽奶油',g:76.8},{name:'雞蛋',g:69.1},{name:'上白糖',g:49.9},{name:'低筋麵粉',g:80.6},{name:'蜂蜜',g:13.4},{name:'檸檬皮',g:0.8},{name:'鹽巴',g:0.4},{name:'泡打粉',g:3.3},{name:'檸檬汁',g:5.8},{name:'海藻糖',g:5.8}] },
+    { name:'小山園抹茶(小)', yield:25, ings:[{name:'無鹽奶油',g:80},{name:'雞蛋',g:80},{name:'上白糖',g:42},{name:'低筋麵粉',g:68},{name:'蜂蜜',g:7.2},{name:'抹茶粉',g:6},{name:'鹽巴',g:0.4},{name:'泡打粉',g:3.6},{name:'三温糖',g:6},{name:'海藻糖',g:6}] },
+    { name:'可可(小)', yield:25, ings:[{name:'無鹽奶油',g:76.9},{name:'雞蛋',g:76.9},{name:'上白糖',g:44.2},{name:'低筋麵粉',g:65.4},{name:'蜂蜜',g:6.9},{name:'可可粉',g:7.7},{name:'鹽巴',g:0.4},{name:'泡打粉',g:2.3},{name:'三温糖',g:3.8},{name:'海藻糖',g:5.8},{name:'巧克力',g:7.7}] },
+    { name:'伯爵奶茶(小)', yield:25, ings:[{name:'無鹽奶油',g:69},{name:'雞蛋',g:69},{name:'上白糖',g:44.8},{name:'低筋麵粉',g:62.1},{name:'牛奶',g:27.6},{name:'煉乳',g:8.6},{name:'泡打粉',g:2.8},{name:'伯爵茶葉',g:3.4},{name:'海藻糖',g:5.2}] },
+    { name:'焙茶(小)', yield:25, ings:[{name:'無鹽奶油',g:71},{name:'雞蛋',g:71},{name:'上白糖',g:46},{name:'低筋麵粉',g:64},{name:'牛奶',g:29},{name:'煉乳',g:9},{name:'泡打粉',g:3},{name:'焙茶粉',g:6},{name:'海藻糖',g:5}] },
+    { name:'鐵觀音奶茶(小)', yield:25, ings:[{name:'無鹽奶油',g:71.4},{name:'雞蛋',g:71.4},{name:'上白糖',g:46.4},{name:'低筋麵粉',g:64.3},{name:'牛奶',g:28.6},{name:'煉乳',g:2.1},{name:'泡打粉',g:2.9},{name:'鐵觀音',g:6.1},{name:'海藻糖',g:5.4}] },
+    { name:'泰奶綠(小)', yield:25, ings:[{name:'無鹽奶油',g:71.4},{name:'雞蛋',g:71.4},{name:'上白糖',g:46.4},{name:'低筋麵粉',g:64.3},{name:'泰奶綠',g:3.6},{name:'泡打粉',g:2.9},{name:'牛奶',g:28.6},{name:'煉乳',g:8.9},{name:'海藻糖',g:5.4}] },
+    { name:'阿華田(小)', yield:27, ings:[{name:'無鹽奶油',g:56.1},{name:'雞蛋',g:56.1},{name:'上白糖',g:36.5},{name:'低筋麵粉',g:53.3},{name:'牛奶',g:22.4},{name:'泡打粉',g:2.8},{name:'阿華田',g:28.1},{name:'煉乳',g:7},{name:'海藻糖',g:5}] }
+  ].forEach(function(it, i){
+    var bw = it.ings.reduce(function(s,x){ return s + x.g; }, 0);
+    items.push({ id:'xb_' + i, catId:'xiaobei', name:it.name, unit:'顆', baseYield:it.yield, baseWeight:Math.round(bw*10)/10, wastePct:5, ingredients:it.ings });
+  });
+
+  // 磅蛋糕
+  [
+    { name:'小山園抹茶磅蛋糕', yield:1, ings:[{name:'發酵奶油',g:85},{name:'上白糖',g:68},{name:'雞蛋',g:100},{name:'抹茶粉',g:7},{name:'泡打粉',g:3},{name:'鹽巴',g:0.1},{name:'低筋麵粉',g:75}] },
+    { name:'可可磅蛋糕', yield:1, ings:[{name:'發酵奶油',g:85},{name:'上白糖',g:75},{name:'雞蛋',g:100},{name:'可可粉',g:20},{name:'泡打粉',g:3},{name:'鹽巴',g:0.1},{name:'低筋麵粉',g:75}] },
+    { name:'金萱磅蛋糕', yield:1, ings:[{name:'發酵奶油',g:85},{name:'6斯',g:70,pending:true,note:'原表寫「6斯」，疑為上白糖，請手動確認修改'},{name:'雞蛋',g:100},{name:'金萱粉',g:8},{name:'泡打粉',g:3},{name:'鹽巴',g:0.1},{name:'低筋麵粉',g:80}] }
+  ].forEach(function(it, i){
+    var bw = it.ings.reduce(function(s,x){ return s + x.g; }, 0);
+    items.push({ id:'pd_' + i, catId:'pound', name:it.name, unit:'條', baseYield:it.yield, baseWeight:Math.round(bw*10)/10, wastePct:5, ingredients:it.ings });
+  });
+
+  // 費南雪
+  [
+    { name:'小山園抹茶費南雪', yield:7, ings:[{name:'發酵奶油',g:50},{name:'上白糖',g:20},{name:'蛋白',g:60},{name:'抹茶粉',g:6},{name:'泡打粉',g:1},{name:'轉化糖',g:15},{name:'低筋麵粉',g:17},{name:'牛奶',g:7}] }
+  ].forEach(function(it, i){
+    var bw = it.ings.reduce(function(s,x){ return s + x.g; }, 0);
+    items.push({ id:'fn_' + i, catId:'financier', name:it.name, unit:'條', baseYield:it.yield, baseWeight:Math.round(bw*10)/10, wastePct:5, ingredients:it.ings });
+  });
+
+  var envRules = [
+    { id:'r_high_rh', cond:'rh_gte', val:70, title:'高濕度提醒（≥ 70% RH）', hint:'粉類易受潮結塊，建議過篩 2 次；抹醬收汁時間略拉長，可考慮微降液體約 3–5%。', liquidDeltaPct:-3, wasteDeltaPct:1 },
+    { id:'r_low_temp', cond:'temp_lte', val:18, title:'低溫提醒（≤ 18°C）', hint:'奶油易偏硬難乳化，建議提前室溫回溫或隔水微軟化，液體可略增 2–3%。', liquidDeltaPct:2, wasteDeltaPct:0 },
+    { id:'r_high_temp', cond:'temp_gte', val:30, title:'高溫提醒（≥ 30°C）', hint:'室溫偏高奶油易出油，建議操作縮短時間、先冷藏靜置再烘烤。', liquidDeltaPct:0, wasteDeltaPct:0 }
+  ];
+
+  return {
+    categories: categories,
+    materials: materials,
+    items: items,
+    records: [],
+    envRules: envRules,
+    env: { weather:'晴', temp:25, rh:60 }
+  };
+}
+
+var FACTORY = buildFactorySeed();
+var DATA = loadData();
+var ui = {
+  tab: 'spread',
+  activeItem: {},
+  orderQty: {},      // itemId -> number (today's order qty)
+  tempDraft: {},     // itemId -> temporary edited recipe clone (僅本次生效)
+  mergeMilk: true,
+  mergeButter: true,
+  expandedMat: {},
+  settingsSub: 'materials'
+};
+var modalSaveFn = null;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function num(v){ var n = parseFloat(String(v==null?'':v).replace(/,/g,'')); return isFinite(n) ? n : 0; }
+function r1(v){ return Math.round(num(v) * 10) / 10; }
+function r2(v){ return Math.round(num(v) * 100) / 100; }
+function todayISO(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function toast(m){ var t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(function(){ t.classList.remove('show'); }, 2400); }
+
+function loadData(){
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (raw){
+      var p = JSON.parse(raw);
+      if (p && Array.isArray(p.categories) && Array.isArray(p.items)){
+        return Object.assign(buildFactorySeed(), p);
+      }
+    }
+  } catch(e){}
+  return buildFactorySeed();
+}
+function saveData(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(DATA)); }
+  catch(e){ toast('瀏覽器空間不足，請匯出 JSON 備份'); }
+}
+
+/* ---------- Password Gate ---------- */
+async function sha256Hex(str){
+  if (window.crypto && crypto.subtle){
+    var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2,'0'); }).join('');
+  }
+  return '';
+}
+function initGate(){
+  var gate = $('xian-gate');
+  try { if (localStorage.getItem(GATE_KEY) === GATE_HASH){ gate.classList.add('hidden'); return; } } catch(e){}
+  gate.classList.remove('hidden');
+  var inp = $('gateInput'), btn = $('gateBtn'), err = $('gateErr');
+  async function go(){
+    var v = (inp.value||'').trim();
+    if (!v){ err.textContent='請輸入密碼'; return; }
+    if (await sha256Hex(v) === GATE_HASH){
+      try { localStorage.setItem(GATE_KEY, GATE_HASH); } catch(e){}
+      gate.classList.add('hidden'); inp.value=''; err.textContent='';
+    } else { err.textContent='密碼錯誤'; inp.select(); }
+  }
+  btn.addEventListener('click', go);
+  inp.addEventListener('keydown', function(e){ if(e.key==='Enter') go(); });
+  $('btnLockFab').addEventListener('click', function(){
+    try { localStorage.removeItem(GATE_KEY); } catch(e){}
+    gate.classList.remove('hidden'); inp.value=''; err.textContent=''; inp.focus();
+  });
+}
+
+/* ---------- Modal ---------- */
+function openModal(title, html, onSave, saveLabel){
+  $('modalTitle').textContent = title;
+  $('modalBody').innerHTML = html;
+  $('modalSave').textContent = saveLabel || '儲存';
+  modalSaveFn = onSave;
+  $('modalBg').classList.add('open');
+}
+function closeModal(){
+  $('modalBg').classList.remove('open');
+  modalSaveFn = null;
+}
+
+/* ---------- Recipe Helpers ---------- */
+function cloneObj(o){ return JSON.parse(JSON.stringify(o)); }
+function getItemById(id){ return DATA.items.find(function(x){ return x.id === id; }); }
+function getWorkingItem(itemId){
+  if (ui.tempDraft[itemId]) return ui.tempDraft[itemId];
+  return getItemById(itemId);
+}
+function ensureDraft(itemId){
+  if (!ui.tempDraft[itemId]){
+    var orig = getItemById(itemId);
+    if (orig) ui.tempDraft[itemId] = cloneObj(orig);
+  }
+  return ui.tempDraft[itemId];
+}
+function isLiquidMat(name){
+  var n = normName(name);
+  return ['鮮奶','牛奶','鮮奶油','煉乳','白美娜','檸檬汁','蜂蜜','轉化糖'].indexOf(n) > -1;
+}
+function getBaseSum(item){
+  return item.ingredients.reduce(function(s, x){ return s + num(x.g); }, 0);
+}
+function calcReqG(item, ing, qty){
+  var q = num(qty);
+  if (q <= 0) return 0;
+  var yld = num(item.baseYield);
+  if (yld <= 0) yld = 1;
+  var waste = num(item.wastePct);
+  return (num(ing.g) / yld) * q * (1 + waste / 100);
+}
+function mergeMatName(name){
+  var n = normName(name);
+  if (ui.mergeMilk && (n === '牛奶' || n === '鮮奶')) return '鮮奶/牛奶';
+  if (ui.mergeButter && (n === '發酵奶油' || n === '無鹽奶油')) return '奶油(無鹽/發酵)';
+  return n;
+}
+
+/* ---------- Render: Weather Bar ---------- */
+function renderEnvBar(){
+  var env = DATA.env || { weather:'晴', temp:25, rh:60 };
+  document.querySelectorAll('#wPills .w-pill').forEach(function(b){
+    b.classList.toggle('active', b.getAttribute('data-w') === env.weather);
+  });
+  $('envTemp').value = env.temp;
+  $('envRh').value = env.rh;
+
+  var tipsHtml = '';
+  (DATA.envRules || []).forEach(function(rule){
+    var hit = false;
+    if (rule.cond === 'rh_gte' && num(env.rh) >= num(rule.val)) hit = true;
+    if (rule.cond === 'temp_lte' && num(env.temp) <= num(rule.val)) hit = true;
+    if (rule.cond === 'temp_gte' && num(env.temp) >= num(rule.val)) hit = true;
+    if (hit){
+      var hasAdj = num(rule.liquidDeltaPct) !== 0 || num(rule.wasteDeltaPct) !== 0;
+      tipsHtml += '<div class="tip-chip">' +
+        '<div><strong>' + esc(rule.title) + '：</strong>' + esc(rule.hint) + '</div>' +
+        (hasAdj ? '<button type="button" class="btn btn-sm btn-warn no-print" data-apply-rule="' + esc(rule.id) + '">套用至本次配方</button>' : '') +
+      '</div>';
+    }
+  });
+
+  // Historical similar temp/RH reference (±3°C, ±10% RH)
+  var sims = (DATA.records || []).filter(function(r){
+    return Math.abs(num(r.temp) - num(env.temp)) <= 3 && Math.abs(num(r.rh) - num(env.rh)) <= 10;
+  });
+  if (sims.length){
+    var latest = sims[0];
+    tipsHtml += '<div class="tip-chip hist">' +
+      '<div><strong>相似溫濕度歷史參考：</strong>' + esc(latest.date) + '（' + esc(latest.weather) + ' ' + latest.temp + '°C / ' + latest.rh + '%）製作「' + esc(latest.itemName) + '」×' + latest.qty + (latest.note ? '｜' + esc(latest.note) : '') + '</div>' +
+      '<button type="button" class="btn btn-sm btn-green no-print" data-apply-hist="' + esc(latest.id) + '">套用此筆比重</button>' +
+    '</div>';
+  }
+  $('envTips').innerHTML = tipsHtml;
+
+  $('envTips').querySelectorAll('[data-apply-rule]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var rule = DATA.envRules.find(function(x){ return x.id === b.getAttribute('data-apply-rule'); });
+      if (!rule) return;
+      var curCat = DATA.categories.find(function(c){ return c.id === ui.tab; });
+      if (!curCat){ toast('請先切到任一品項頁籤再套用'); return; }
+      var itemId = ui.activeItem[curCat.id];
+      if (!itemId){ toast('請先選取品項'); return; }
+      var draft = ensureDraft(itemId);
+      if (num(rule.liquidDeltaPct) !== 0){
+        draft.ingredients.forEach(function(ing){
+          if (isLiquidMat(ing.name)) ing.g = r1(num(ing.g) * (1 + num(rule.liquidDeltaPct) / 100));
+        });
+      }
+      if (num(rule.wasteDeltaPct) !== 0){
+        draft.wastePct = r1(num(draft.wastePct) + num(rule.wasteDeltaPct));
+      }
+      renderMain();
+      toast('已套用「' + rule.title + '」微調（僅本次生效）');
+    });
+  });
+
+  $('envTips').querySelectorAll('[data-apply-hist]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var rec = DATA.records.find(function(x){ return x.id === b.getAttribute('data-apply-hist'); });
+      if (!rec || !rec.snapshot) return;
+      ui.tempDraft[rec.itemId] = cloneObj(rec.snapshot);
+      ui.orderQty[rec.itemId] = rec.qty;
+      var it = getItemById(rec.itemId);
+      if (it){ ui.activeItem[it.catId] = it.id; ui.tab = it.catId; }
+      renderAll();
+      toast('已套用 ' + rec.date + ' 歷史比重（僅本次生效）');
+    });
+  });
+}
+
+/* ---------- Render: Tabs ---------- */
+function renderTabs(){
+  var html = '';
+  DATA.categories.forEach(function(c){
+    var catQtyCnt = DATA.items.filter(function(it){ return it.catId === c.id && num(ui.orderQty[it.id]) > 0; }).length;
+    html += '<button type="button" class="tab ' + (ui.tab===c.id?'active':'') + '" data-tab="' + esc(c.id) + '">' +
+      esc(c.name) + (catQtyCnt ? '<span class="tab-cnt">' + catQtyCnt + '</span>' : '') + '</button>';
+  });
+  html += '<button type="button" class="tab add-cat" id="btnAddCat">＋新增類別</button>';
+  var totalActive = Object.keys(ui.orderQty).filter(function(k){ return num(ui.orderQty[k]) > 0; }).length;
+  html += '<button type="button" class="tab sys ' + (ui.tab==='today'?'active':'') + '" data-tab="today">今日總備料' + (totalActive ? '<span class="tab-cnt">' + totalActive + '</span>' : '') + '</button>';
+  html += '<button type="button" class="tab sys ' + (ui.tab==='settings'?'active':'') + '" data-tab="settings">材料庫與設定</button>';
+  html += '<button type="button" class="tab sys ' + (ui.tab==='records'?'active':'') + '" data-tab="records">製作紀錄' + (DATA.records.length ? '<span class="tab-cnt">' + DATA.records.length + '</span>' : '') + '</button>';
+  $('mainTabs').innerHTML = html;
+
+  $('mainTabs').querySelectorAll('[data-tab]').forEach(function(b){
+    b.addEventListener('click', function(){ ui.tab = b.getAttribute('data-tab'); renderAll(); });
+  });
+  $('btnAddCat').addEventListener('click', openAddCatModal);
+}
+
+function openAddCatModal(editCat){
+  var isEd = !!editCat;
+  openModal(isEd ? '編輯類別' : '新增類別',
+    '<div class="form-grid">' +
+      '<div class="field"><label>類別名稱</label><input id="mCatName" placeholder="例如：餅乾" value="' + esc(isEd?editCat.name:'') + '"></div>' +
+      '<div class="field"><label>預設單位</label><select id="mCatUnit">' +
+        ['顆','片','盒','條','瓶','g','份'].map(function(u){ return '<option ' + (isEd && editCat.unit===u?'selected':'') + '>' + u + '</option>'; }).join('') +
+      '</select></div>' +
+    '</div>',
+    function(){
+      var nm = ($('mCatName').value||'').trim();
+      var un = $('mCatUnit').value;
+      if (!nm){ toast('請輸入類別名稱'); return; }
+      if (isEd){ editCat.name = nm; editCat.unit = un; }
+      else {
+        var cid = 'cat_' + Date.now();
+        DATA.categories.push({ id: cid, name: nm, unit: un, custom: true });
+        ui.tab = cid;
+      }
+      saveData(); closeModal(); renderAll(); toast(isEd ? '已更新類別' : '已新增類別：' + nm);
+    });
+}
+
+/* ---------- Render: Category View ---------- */
+function renderCategoryView(cat){
+  var main = $('appMain');
+  var catItems = DATA.items.filter(function(it){ return it.catId === cat.id; });
+  if (!ui.activeItem[cat.id] && catItems.length) ui.activeItem[cat.id] = catItems[0].id;
+  var curId = ui.activeItem[cat.id];
+  var item = curId ? getWorkingItem(curId) : null;
+  var isDirty = !!(curId && ui.tempDraft[curId]);
+
+  var html =
+    '<div class="card">' +
+      '<div class="card-head">' +
+        '<div><h2 class="card-title">' + esc(cat.name) + ' <span class="card-sub">（預設單位：' + esc(cat.unit) + '）</span></h2></div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap" class="no-print">' +
+          '<button type="button" class="btn btn-sm btn-primary" id="btnAddItem">＋新增品項</button>' +
+          '<button type="button" class="btn btn-sm" id="btnEditCat">改類別</button>' +
+          (cat.custom ? '<button type="button" class="btn btn-sm btn-danger" id="btnDelCat">刪類別</button>' : '') +
+        '</div>' +
+      '</div>';
+
+  if (!catItems.length){
+    html += '<div class="empty"><p>「' + esc(cat.name) + '」尚無品項，點右上角「＋新增品項」建立第一個口味配方！</p></div></div>';
+    main.innerHTML = html;
+    bindCatHead();
+    return;
+  }
+
+  html += '<div class="item-pills no-print">' + catItems.map(function(it){
+    var q = num(ui.orderQty[it.id]);
+    return '<button type="button" class="ipill ' + (it.id===curId?'active':'') + '" data-item="' + esc(it.id) + '">' +
+      esc(it.name) + (q > 0 ? '<span class="qbadge">' + q + esc(it.unit||cat.unit) + '</span>' : '') + '</button>';
+  }).join('') + '</div>';
+
+  if (item){
+    var qVal = num(ui.orderQty[curId]);
+    var baseSum = getBaseSum(item);
+    var totReq = 0;
+    item.ingredients.forEach(function(ing){ totReq += calcReqG(item, ing, qVal); });
+
+    html +=
+      '<div class="card card-white" style="margin-bottom:0">' +
+        '<div class="card-head">' +
+          '<h3 class="card-title">' + esc(item.name) + ' ' +
+            (isDirty ? '<span class="mode-badge mode-temp">僅本次生效</span>' : '<span class="mode-badge mode-saved">預設配方</span>') +
+          '</h3>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap" class="no-print">' +
+            '<button type="button" class="btn btn-sm" id="btnDupItem">複製</button>' +
+            '<button type="button" class="btn btn-sm" id="btnRenItem">改名</button>' +
+            '<button type="button" class="btn btn-sm btn-danger" id="btnDelItem">刪除</button>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="ctrl-grid">' +
+          '<div class="field"><label>本次製作數量（' + esc(item.unit || cat.unit) + '）</label><input id="inpOrderQty" type="number" min="0" step="1" value="' + (qVal > 0 ? qVal : '') + '" placeholder="填數量立即換算" style="border-color:var(--green);font-weight:800;font-size:15px"></div>' +
+          '<div class="field"><label>基準產出（' + esc(item.unit || cat.unit) + '）</label><input id="inpBaseYield" type="number" min="0.1" step="0.1" value="' + r2(item.baseYield) + '"></div>' +
+          '<div class="field"><label>基準總重 (g)</label><input id="inpBaseWeight" type="number" min="1" step="1" value="' + r1(baseSum) + '"></div>' +
+          '<div class="field"><label>耗損率 (%)</label><input id="inpWaste" type="number" min="0" max="50" step="0.5" value="' + num(item.wastePct) + '"></div>' +
+        '</div>' +
+
+        '<div class="tbl-wrap"><table><thead><tr>' +
+          '<th>材料名稱</th><th class="num">基準克數 (g)</th><th class="num">占比 (%)</th><th class="num">每' + esc(item.unit||cat.unit) + ' (g)</th><th class="num">本次需用量 (g)</th><th class="ctr no-print">刪</th>' +
+        '</tr></thead><tbody>' +
+        item.ingredients.map(function(ing, idx){
+          var pct = baseSum > 0 ? (num(ing.g) / baseSum * 100) : 0;
+          var perU = num(item.baseYield) > 0 ? (num(ing.g) / num(item.baseYield)) : 0;
+          var req = calcReqG(item, ing, qVal);
+          var pendingFlag = ing.pending || ing.name === '6斯';
+          return '<tr>' +
+            '<td><strong>' + esc(ing.name) + '</strong>' +
+              (pendingFlag ? '<span class="flag-chip" title="' + esc(ing.note||'待確認') + '">待確認</span> <button type="button" class="btn btn-sm no-print" data-fix-ing="' + idx + '">修正</button>' : '') +
+            '</td>' +
+            '<td class="num"><input type="number" step="0.1" min="0" class="tbl-inp" data-ing-g="' + idx + '" value="' + r1(ing.g) + '"></td>' +
+            '<td class="num"><input type="number" step="0.1" min="0" class="tbl-inp" data-ing-pct="' + idx + '" value="' + r1(pct) + '"></td>' +
+            '<td class="num" style="color:var(--muted)">' + r2(perU) + '</td>' +
+            '<td class="num req-val">' + (qVal > 0 ? r1(req) : '—') + '</td>' +
+            '<td class="ctr no-print"><button type="button" class="btn btn-sm btn-danger" data-del-ing="' + idx + '">✕</button></td>' +
+          '</tr>';
+        }).join('') +
+        '</tbody><tfoot><tr>' +
+          '<td>合計（含耗損 ' + num(item.wastePct) + '%）</td>' +
+          '<td class="num">' + r1(baseSum) + ' g</td>' +
+          '<td class="num">100.0%</td>' +
+          '<td class="num">' + (num(item.baseYield)>0?r1(baseSum/num(item.baseYield)):0) + ' g</td>' +
+          '<td class="num req-val">' + (qVal > 0 ? r1(totReq) + ' g' : '—') + '</td>' +
+          '<td class="no-print"></td>' +
+        '</tr></tfoot></table></div>' +
+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:10px" class="no-print">' +
+          '<button type="button" class="btn btn-sm" id="btnAddIng">＋新增材料至配方</button>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+            '<button type="button" class="btn btn-sm" id="btnSaveDefault">存為預設配方</button>' +
+            '<button type="button" class="btn btn-sm btn-warn" id="btnResetItem">還原原始配方</button>' +
+            '<button type="button" class="btn btn-sm btn-green" id="btnLogRecord">記錄本次製作</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+  html += '</div>';
+  main.innerHTML = html;
+
+  function bindCatHead(){
+    $('btnAddItem').addEventListener('click', function(){
+      openModal('新增品項至「' + cat.name + '」',
+        '<div class="form-grid">' +
+          '<div class="field full"><label>品項名稱</label><input id="mItName" placeholder="例如：原味奶油餅乾"></div>' +
+          '<div class="field"><label>單位</label><input id="mItUnit" value="' + esc(cat.unit) + '"></div>' +
+          '<div class="field"><label>基準產出數量</label><input id="mItYield" type="number" step="0.1" value="10"></div>' +
+        '</div>',
+        function(){
+          var nm = ($('mItName').value||'').trim(); if(!nm){ toast('請輸入品項名稱'); return; }
+          var id = 'it_' + Date.now();
+          DATA.items.push({ id:id, catId:cat.id, name:nm, unit:$('mItUnit').value.trim()||cat.unit, baseYield:num($('mItYield').value)||10, baseWeight:0, wastePct:5, ingredients:[] });
+          ui.activeItem[cat.id] = id;
+          saveData(); closeModal(); renderAll(); toast('已新增品項：' + nm);
+        });
+    });
+    $('btnEditCat').addEventListener('click', function(){ openAddCatModal(cat); });
+    if ($('btnDelCat')) $('btnDelCat').addEventListener('click', function(){
+      if (!confirm('確定刪除自訂類別「' + cat.name + '」及其所有品項？')) return;
+      DATA.items = DATA.items.filter(function(it){ return it.catId !== cat.id; });
+      DATA.categories = DATA.categories.filter(function(c){ return c.id !== cat.id; });
+      ui.tab = DATA.categories[0] ? DATA.categories[0].id : 'today';
+      saveData(); renderAll(); toast('已刪除類別');
+    });
+  }
+  bindCatHead();
+
+  main.querySelectorAll('[data-item]').forEach(function(b){
+    b.addEventListener('click', function(){ ui.activeItem[cat.id] = b.getAttribute('data-item'); renderCategoryView(cat); });
+  });
+  if (!item) return;
+
+  $('inpOrderQty').addEventListener('input', function(){
+    ui.orderQty[curId] = num(this.value);
+    renderTabs();
+    renderCategoryView(cat);
+    var n = $('inpOrderQty'); if(n){ n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+  });
+  $('inpBaseYield').addEventListener('change', function(){
+    var d = ensureDraft(curId); d.baseYield = Math.max(0.1, num(this.value)); renderCategoryView(cat);
+  });
+  $('inpBaseWeight').addEventListener('change', function(){
+    var newTot = num(this.value);
+    var d = ensureDraft(curId);
+    var oldTot = getBaseSum(d);
+    if (newTot > 0 && oldTot > 0){
+      var ratio = newTot / oldTot;
+      d.ingredients.forEach(function(x){ x.g = r2(num(x.g) * ratio); });
+      d.baseWeight = r1(newTot);
+    }
+    renderCategoryView(cat);
+  });
+  $('inpWaste').addEventListener('change', function(){
+    var d = ensureDraft(curId); d.wastePct = Math.max(0, num(this.value)); renderCategoryView(cat);
+  });
+
+  main.querySelectorAll('[data-ing-g]').forEach(function(inp){
+    inp.addEventListener('change', function(){
+      var d = ensureDraft(curId);
+      d.ingredients[parseInt(inp.getAttribute('data-ing-g'),10)].g = Math.max(0, num(inp.value));
+      renderCategoryView(cat);
+    });
+  });
+  main.querySelectorAll('[data-ing-pct]').forEach(function(inp){
+    inp.addEventListener('change', function(){
+      var d = ensureDraft(curId);
+      var idx = parseInt(inp.getAttribute('data-ing-pct'),10);
+      var oldTot = getBaseSum(d);
+      var targetPct = Math.max(0, Math.min(99, num(inp.value)));
+      var otherSum = oldTot - num(d.ingredients[idx].g);
+      if (otherSum > 0 && targetPct < 99){
+        d.ingredients[idx].g = r2(otherSum * targetPct / (100 - targetPct));
+      }
+      renderCategoryView(cat);
+    });
+  });
+  main.querySelectorAll('[data-del-ing]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var d = ensureDraft(curId);
+      d.ingredients.splice(parseInt(b.getAttribute('data-del-ing'),10), 1);
+      renderCategoryView(cat);
+    });
+  });
+  main.querySelectorAll('[data-fix-ing]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var idx = parseInt(b.getAttribute('data-fix-ing'),10);
+      var curIng = item.ingredients[idx];
+      openModal('修正待確認材料',
+        '<div class="field"><label>將「' + esc(curIng.name) + '」改為：</label>' +
+          '<input id="mFixName" list="matDatalist" value="上白糖">' +
+          '<datalist id="matDatalist">' + DATA.materials.filter(function(m){return !m.pending;}).map(function(m){return '<option value="'+esc(m.name)+'">';}).join('') + '</datalist>' +
+        '</div>',
+        function(){
+          var nn = normName($('mFixName').value);
+          if (!nn){ toast('請輸入材料名稱'); return; }
+          var d = ensureDraft(curId);
+          d.ingredients[idx].name = nn;
+          d.ingredients[idx].pending = false;
+          d.ingredients[idx].note = '';
+          closeModal(); renderCategoryView(cat); toast('已修正為「' + nn + '」（點「存為預設配方」可永久保存）');
+        });
+    });
+  });
+
+  $('btnAddIng').addEventListener('click', function(){
+    openModal('新增材料至「' + item.name + '」',
+      '<div class="form-grid">' +
+        '<div class="field"><label>材料名稱</label><input id="mAiName" list="matDatalist2"><datalist id="matDatalist2">' + DATA.materials.map(function(m){return '<option value="'+esc(m.name)+'">';}).join('') + '</datalist></div>' +
+        '<div class="field"><label>基準克數 (g)</label><input id="mAiG" type="number" step="0.1" value="10"></div>' +
+      '</div>',
+      function(){
+        var nm = normName($('mAiName').value);
+        if (!nm){ toast('請輸入材料名稱'); return; }
+        var d = ensureDraft(curId);
+        d.ingredients.push({ name: nm, g: num($('mAiG').value) });
+        if (!DATA.materials.find(function(m){ return m.name === nm; })){
+          DATA.materials.push({ name: nm, cat:'其他', unit:'g', aliases:'', pricePerG:0 });
+          saveData();
+        }
+        closeModal(); renderCategoryView(cat); toast('已加入「' + nm + '」（僅本次生效）');
+      });
+  });
+  $('btnDupItem').addEventListener('click', function(){
+    var copy = cloneObj(getWorkingItem(curId));
+    copy.id = 'it_' + Date.now();
+    copy.name = copy.name + ' (複製)';
+    DATA.items.push(copy);
+    ui.activeItem[cat.id] = copy.id;
+    saveData(); renderAll(); toast('已複製品項');
+  });
+  $('btnRenItem').addEventListener('click', function(){
+    var orig = getItemById(curId);
+    openModal('品項改名', '<div class="field"><label>新名稱</label><input id="mRenVal" value="' + esc(orig.name) + '"></div>', function(){
+      var nv = ($('mRenVal').value||'').trim(); if(!nv) return;
+      orig.name = nv;
+      if (ui.tempDraft[curId]) ui.tempDraft[curId].name = nv;
+      saveData(); closeModal(); renderAll(); toast('已改名');
+    });
+  });
+  $('btnDelItem').addEventListener('click', function(){
+    if (!confirm('確定刪除品項「' + item.name + '」？')) return;
+    DATA.items = DATA.items.filter(function(it){ return it.id !== curId; });
+    delete ui.tempDraft[curId]; delete ui.orderQty[curId]; delete ui.activeItem[cat.id];
+    saveData(); renderAll(); toast('已刪除品項');
+  });
+  $('btnSaveDefault').addEventListener('click', function(){
+    var idx = DATA.items.findIndex(function(x){ return x.id === curId; });
+    if (idx >= 0 && ui.tempDraft[curId]){
+      DATA.items[idx] = cloneObj(ui.tempDraft[curId]);
+      delete ui.tempDraft[curId];
+    }
+    saveData(); renderCategoryView(cat); toast('已存為預設配方');
+  });
+  $('btnResetItem').addEventListener('click', function(){
+    delete ui.tempDraft[curId];
+    var fHit = FACTORY.items.find(function(x){ return x.id === curId; });
+    if (fHit && confirm('要同時還原為「最原始 CSV 匯入配方」嗎？（按取消則只放棄本次臨時微調）')){
+      var idx = DATA.items.findIndex(function(x){ return x.id === curId; });
+      if (idx >= 0) DATA.items[idx] = cloneObj(fHit);
+      saveData();
+    }
+    renderCategoryView(cat); toast('已還原配方');
+  });
+  $('btnLogRecord').addEventListener('click', function(){
+    var q = num(ui.orderQty[curId]);
+    if (q <= 0){ toast('請先填寫製作數量'); return; }
+    openModal('記錄本次製作',
+      '<div class="form-grid">' +
+        '<div class="field full"><label>品項與數量</label><input value="' + esc(item.name + ' × ' + q + ' ' + (item.unit||cat.unit)) + '" disabled></div>' +
+        '<div class="field full"><label>環境條件</label><input value="' + esc(DATA.env.weather + '・' + DATA.env.temp + '°C・' + DATA.env.rh + '% RH') + '" disabled></div>' +
+        '<div class="field full"><label>備註（口感／收汁時間／微調心得）</label><textarea id="mRecNote" rows="3" placeholder="例如：高濕度多收汁 2 分鐘，成品剛好"></textarea></div>' +
+      '</div>',
+      function(){
+        DATA.records.unshift({
+          id:'rec_' + Date.now(),
+          date: todayISO(),
+          weather: DATA.env.weather,
+          temp: DATA.env.temp,
+          rh: DATA.env.rh,
+          itemId: curId,
+          itemName: item.name,
+          qty: q,
+          unit: item.unit || cat.unit,
+          note: ($('mRecNote').value||'').trim(),
+          snapshot: cloneObj(item)
+        });
+        saveData(); closeModal(); renderAll(); toast('已記錄本次製作！');
+      }, '保存紀錄');
+  });
+}
+
+/* ---------- Compute Today's Prep ---------- */
+function computeTodayPrep(){
+  var map = {};
+  var activeList = [];
+  DATA.items.forEach(function(orig){
+    var q = num(ui.orderQty[orig.id]);
+    if (q <= 0) return;
+    var it = getWorkingItem(orig.id);
+    var cat = DATA.categories.find(function(c){ return c.id === it.catId; });
+    activeList.push({ catName: cat ? cat.name : '', item: it, qty: q });
+    it.ingredients.forEach(function(ing){
+      var req = calcReqG(it, ing, q);
+      if (req <= 0) return;
+      var key = mergeMatName(ing.name);
+      if (!map[key]) map[key] = { name: key, totalG: 0, sources: [] };
+      map[key].totalG += req;
+      map[key].sources.push({ cat: cat ? cat.name : '', item: it.name, qty: q, unit: it.unit || (cat?cat.unit:''), origMat: ing.name, g: req });
+    });
+  });
+  var rows = Object.keys(map).map(function(k){ return map[k]; });
+  rows.sort(function(a, b){ return b.totalG - a.totalG; });
+  return { rows: rows, activeList: activeList };
+}
+
+/* ---------- Render: 今日總備料 ---------- */
+function renderTodayView(){
+  var main = $('appMain');
+  var prep = computeTodayPrep();
+  var html =
+    '<div class="card">' +
+      '<div class="card-head">' +
+        '<div><h2 class="card-title">今日總備料</h2>' +
+        '<div class="card-sub">日期：' + todayISO() + '｜環境：' + esc(DATA.env.weather) + ' ' + DATA.env.temp + '°C / ' + DATA.env.rh + '% RH｜已選 ' + prep.activeList.length + ' 項</div></div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap" class="no-print">' +
+          '<button type="button" class="btn btn-sm btn-green" id="btnExpCsv">匯出 CSV</button>' +
+          '<button type="button" class="btn btn-sm btn-primary" id="btnExpXlsx">匯出 XLSX</button>' +
+          '<button type="button" class="btn btn-sm" id="btnPrintToday">友善列印</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="toggle-row no-print">' +
+        '<label><input type="checkbox" class="chk" id="tgMergeMilk" ' + (ui.mergeMilk?'checked':'') + '> 合併顯示 鮮奶 / 牛奶</label>' +
+        '<label><input type="checkbox" class="chk" id="tgMergeButter" ' + (ui.mergeButter?'checked':'') + '> 合併顯示 無鹽奶油 / 發酵奶油</label>' +
+      '</div>';
+
+  if (!prep.rows.length){
+    html += '<div class="empty"><p>尚未填寫任何今日製作數量。請切到「抹醬／胖貝／小貝／磅蛋糕／費南雪」填入數量，這裡就會自動合併加總！</p></div></div>';
+    main.innerHTML = html;
+    bindTodayToggles();
+    return;
+  }
+
+  html += '<div style="margin-bottom:10px;font-size:12.5px;color:var(--muted)">今日製作項目：' +
+    prep.activeList.map(function(a){ return '<strong>' + esc(a.item.name) + '</strong>×' + a.qty + esc(a.item.unit||''); }).join('、') +
+  '</div>';
+
+  var grandG = prep.rows.reduce(function(s, r){ return s + r.totalG; }, 0);
+  html += '<div class="tbl-wrap"><table><thead><tr><th>材料名稱（點列展開來源明細）</th><th class="num">合併需用量 (g)</th><th class="ctr">筆數</th></tr></thead><tbody>';
+  prep.rows.forEach(function(row){
+    var exp = !!ui.expandedMat[row.name];
+    html += '<tr data-exp-mat="' + esc(row.name) + '" style="cursor:pointer">' +
+      '<td><strong>' + (exp ? '▾ ' : '▸ ') + esc(row.name) + '</strong></td>' +
+      '<td class="num req-val">' + r1(row.totalG) + ' g</td>' +
+      '<td class="ctr">' + row.sources.length + '</td></tr>';
+    if (exp){
+      html += '<tr><td colspan="3" style="padding:0"><div class="src-list">' +
+        row.sources.map(function(s){
+          return '<div class="src-item"><span>' + esc(s.cat + '・' + s.item) + ' ×' + s.qty + esc(s.unit) + '（' + esc(s.origMat) + '）</span><strong>' + r1(s.g) + ' g</strong></div>';
+        }).join('') +
+      '</div></td></tr>';
+    }
+  });
+  html += '</tbody><tfoot><tr><td>總計材料重量</td><td class="num req-val">' + r1(grandG) + ' g</td><td class="ctr">' + prep.rows.length + ' 種</td></tr></tfoot></table></div></div>';
+
+  main.innerHTML = html;
+  bindTodayToggles();
+
+  main.querySelectorAll('[data-exp-mat]').forEach(function(tr){
+    tr.addEventListener('click', function(){
+      var k = tr.getAttribute('data-exp-mat');
+      ui.expandedMat[k] = !ui.expandedMat[k];
+      renderTodayView();
+    });
+  });
+
+  $('btnExpCsv').addEventListener('click', function(){
+    var lines = [
+      '丸烘培 今日總備料,' + todayISO() + ',天氣:' + DATA.env.weather + ',室溫:' + DATA.env.temp + 'C,濕度:' + DATA.env.rh + '%',
+      '材料名稱,合併需用量(g),來源明細'
+    ];
+    prep.rows.forEach(function(row){
+      var src = row.sources.map(function(s){ return s.item + '×' + s.qty + '=' + r1(s.g) + 'g'; }).join(' / ');
+      lines.push('"' + row.name + '",' + r1(row.totalG) + ',"' + src + '"');
+    });
+    var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type:'text/csv;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '丸烘培_今日總備料_' + todayISO() + '.csv'; a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+    toast('已匯出 CSV');
+  });
+
+  $('btnExpXlsx').addEventListener('click', function(){
+    var wb = XLSX.utils.book_new();
+    var sumAoA = [
+      ['丸烘培 今日總備料', todayISO(), '天氣：' + DATA.env.weather, '室溫：' + DATA.env.temp + '°C', '濕度：' + DATA.env.rh + '%'],
+      [],
+      ['材料名稱', '合併需用量 (g)', '來源筆數', '來源明細']
+    ];
+    prep.rows.forEach(function(row){
+      var src = row.sources.map(function(s){ return s.item + '×' + s.qty + '=' + r1(s.g) + 'g'; }).join(' / ');
+      sumAoA.push([row.name, r1(row.totalG), row.sources.length, src]);
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sumAoA), '今日總備料');
+
+    var detAoA = [['類別','品項','製作數量','單位','耗損率(%)','材料','基準(g)','本次需用(g)']];
+    prep.activeList.forEach(function(a){
+      a.item.ingredients.forEach(function(ing){
+        detAoA.push([a.catName, a.item.name, a.qty, a.item.unit||'', num(a.item.wastePct), ing.name, r1(ing.g), r1(calcReqG(a.item, ing, a.qty))]);
+      });
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(detAoA), '調整後配方明細');
+    XLSX.writeFile(wb, '丸烘培_今日總備料_' + todayISO() + '.xlsx');
+    toast('已匯出 XLSX');
+  });
+
+  $('btnPrintToday').addEventListener('click', function(){ window.print(); });
+
+  function bindTodayToggles(){
+    if ($('tgMergeMilk')) $('tgMergeMilk').addEventListener('change', function(){ ui.mergeMilk = this.checked; renderTodayView(); });
+    if ($('tgMergeButter')) $('tgMergeButter').addEventListener('change', function(){ ui.mergeButter = this.checked; renderTodayView(); });
+  }
+}
+
+/* ---------- Render: 材料庫與設定 ---------- */
+function renderSettingsView(){
+  var main = $('appMain');
+  var html =
+    '<div class="subtabs no-print">' +
+      '<button type="button" class="subtab ' + (ui.settingsSub==='materials'?'active':'') + '" data-ss="materials">材料主檔（' + DATA.materials.length + '）</button>' +
+      '<button type="button" class="subtab ' + (ui.settingsSub==='rules'?'active':'') + '" data-ss="rules">溫濕度門檻與建議</button>' +
+    '</div>';
+
+  if (ui.settingsSub === 'materials'){
+    html += '<div class="card"><div class="card-head"><h2 class="card-title">材料主檔</h2>' +
+      '<div style="display:flex;gap:6px"><button type="button" class="btn btn-sm btn-primary" id="btnAddMat">＋新增材料</button>' +
+      '<button type="button" class="btn btn-sm btn-danger" id="btnResetFactory">還原初始資料</button></div></div>' +
+      '<div class="tbl-wrap"><table><thead><tr><th>材料名稱</th><th>分類</th><th>別名</th><th>單位</th><th class="num">參考單價($/g)</th><th class="ctr no-print">操作</th></tr></thead><tbody>' +
+      DATA.materials.map(function(m, idx){
+        return '<tr><td><strong>' + esc(m.name) + '</strong>' + (m.pending?'<span class="flag-chip">待確認</span>':'') + '</td>' +
+          '<td>' + esc(m.cat||'其他') + '</td><td style="color:var(--muted)">' + esc(m.aliases||'—') + '</td><td>' + esc(m.unit||'g') + '</td>' +
+          '<td class="num">' + (num(m.pricePerG)>0?r2(m.pricePerG):'—') + '</td>' +
+          '<td class="ctr no-print"><button type="button" class="btn btn-sm" data-m-edit="' + idx + '">改</button> <button type="button" class="btn btn-sm btn-danger" data-m-del="' + idx + '">刪</button></td></tr>';
+      }).join('') +
+      '</tbody></table></div></div>';
+  } else {
+    html += '<div class="card"><div class="card-head"><h2 class="card-title">溫濕度門檻與建議規則</h2>' +
+      '<span class="card-sub">僅供提醒，必須由使用者手動點擊才會套用至本次配方</span></div>' +
+      DATA.envRules.map(function(r, idx){
+        var lbl = r.cond === 'rh_gte' ? '濕度 ≥ (%)' : (r.cond === 'temp_lte' ? '室溫 ≤ (°C)' : '室溫 ≥ (°C)');
+        return '<div class="card card-white" style="margin-bottom:8px"><div class="form-grid">' +
+          '<div class="field"><label>規則標題</label><input data-rl-title="' + idx + '" value="' + esc(r.title) + '"></div>' +
+          '<div class="field"><label>' + lbl + '</label><input type="number" data-rl-val="' + idx + '" value="' + num(r.val) + '"></div>' +
+          '<div class="field full"><label>提示建議文字</label><input data-rl-hint="' + idx + '" value="' + esc(r.hint) + '"></div>' +
+          '<div class="field"><label>液體建議微調 (%)</label><input type="number" step="0.5" data-rl-liq="' + idx + '" value="' + num(r.liquidDeltaPct) + '"></div>' +
+          '<div class="field"><label>耗損建議微調 (%)</label><input type="number" step="0.5" data-rl-wst="' + idx + '" value="' + num(r.wasteDeltaPct) + '"></div>' +
+        '</div></div>';
+      }).join('') +
+      '<button type="button" class="btn btn-primary" id="btnSaveRules">儲存門檻設定</button></div>';
+  }
+
+  main.innerHTML = html;
+  main.querySelectorAll('[data-ss]').forEach(function(b){
+    b.addEventListener('click', function(){ ui.settingsSub = b.getAttribute('data-ss'); renderSettingsView(); });
+  });
+
+  if (ui.settingsSub === 'materials'){
+    function openMatModal(editIdx){
+      var isEd = editIdx !== null && editIdx >= 0;
+      var m = isEd ? DATA.materials[editIdx] : { name:'', cat:'粉類', aliases:'', unit:'g', pricePerG:0 };
+      openModal(isEd ? '編輯材料' : '新增材料',
+        '<div class="form-grid">' +
+          '<div class="field"><label>材料名稱</label><input id="mmName" placeholder="如：中筋麵粉、杏仁粉、鹽" value="' + esc(m.name) + '"></div>' +
+          '<div class="field"><label>分類</label><input id="mmCat" value="' + esc(m.cat) + '"></div>' +
+          '<div class="field"><label>別名／舊錯字</label><input id="mmAlias" value="' + esc(m.aliases||'') + '"></div>' +
+          '<div class="field"><label>單位</label><input id="mmUnit" value="' + esc(m.unit||'g') + '"></div>' +
+          '<div class="field full"><label>參考單價 ($/g，選填)</label><input id="mmPrice" type="number" step="0.001" value="' + num(m.pricePerG) + '"></div>' +
+        '</div>',
+        function(){
+          var nm = ($('mmName').value||'').trim(); if(!nm){ toast('請填材料名稱'); return; }
+          var obj = { name:nm, cat:$('mmCat').value.trim()||'其他', aliases:$('mmAlias').value.trim(), unit:$('mmUnit').value.trim()||'g', pricePerG:num($('mmPrice').value) };
+          if (isEd) DATA.materials[editIdx] = obj;
+          else DATA.materials.push(obj);
+          saveData(); closeModal(); renderSettingsView(); toast(isEd ? '已更新材料' : '已新增材料');
+        });
+    }
+    $('btnAddMat').addEventListener('click', function(){ openMatModal(null); });
+    main.querySelectorAll('[data-m-edit]').forEach(function(b){ b.addEventListener('click', function(){ openMatModal(parseInt(b.getAttribute('data-m-edit'),10)); }); });
+    main.querySelectorAll('[data-m-del]').forEach(function(b){
+      b.addEventListener('click', function(){
+        if (!confirm('確定刪除此材料？')) return;
+        DATA.materials.splice(parseInt(b.getAttribute('data-m-del'),10), 1);
+        saveData(); renderSettingsView();
+      });
+    });
+    $('btnResetFactory').addEventListener('click', function(){
+      if (!confirm('確定還原全部類別、品項與材料為初始 CSV 配方？（製作紀錄也會清空）')) return;
+      DATA = buildFactorySeed();
+      ui.tempDraft = {}; ui.orderQty = {};
+      saveData(); renderAll(); toast('已還原初始資料');
+    });
+  } else {
+    $('btnSaveRules').addEventListener('click', function(){
+      DATA.envRules.forEach(function(r, idx){
+        r.title = main.querySelector('[data-rl-title="' + idx + '"]').value.trim();
+        r.val = num(main.querySelector('[data-rl-val="' + idx + '"]').value);
+        r.hint = main.querySelector('[data-rl-hint="' + idx + '"]').value.trim();
+        r.liquidDeltaPct = num(main.querySelector('[data-rl-liq="' + idx + '"]').value);
+        r.wasteDeltaPct = num(main.querySelector('[data-rl-wst="' + idx + '"]').value);
+      });
+      saveData(); renderEnvBar(); toast('已儲存溫濕度門檻設定');
+    });
+  }
+}
+
+/* ---------- Render: 製作紀錄 ---------- */
+function renderRecordsView(){
+  var main = $('appMain');
+  if (!DATA.records.length){
+    main.innerHTML = '<div class="card empty"><h3>尚無製作紀錄</h3><p>在任一品項頁面填寫數量並按「記錄本次製作」，就會保存日期、溫濕度、實際比重與備註，未來相似天氣時自動跳出歷史參考！</p></div>';
+    return;
+  }
+  main.innerHTML = '<div class="card"><div class="card-head"><h2 class="card-title">製作紀錄（共 ' + DATA.records.length + ' 筆）</h2></div>' +
+    '<div class="tbl-wrap"><table><thead><tr><th>日期</th><th>天氣／溫濕度</th><th>品項</th><th class="num">數量</th><th>備註</th><th class="ctr no-print">操作</th></tr></thead><tbody>' +
+    DATA.records.map(function(r, idx){
+      return '<tr><td style="white-space:nowrap">' + esc(r.date) + '</td>' +
+        '<td style="white-space:nowrap">' + esc(r.weather) + ' ' + r.temp + '°C / ' + r.rh + '%</td>' +
+        '<td><strong>' + esc(r.itemName) + '</strong></td>' +
+        '<td class="num">' + r.qty + esc(r.unit||'') + '</td>' +
+        '<td>' + esc(r.note||'—') + '</td>' +
+        '<td class="ctr no-print" style="white-space:nowrap"><button type="button" class="btn btn-sm btn-green" data-rec-apply="' + idx + '">套用</button> <button type="button" class="btn btn-sm btn-danger" data-rec-del="' + idx + '">刪</button></td></tr>';
+    }).join('') +
+    '</tbody></table></div></div>';
+
+  main.querySelectorAll('[data-rec-apply]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var rec = DATA.records[parseInt(b.getAttribute('data-rec-apply'),10)];
+      if (!rec || !rec.snapshot) return;
+      ui.tempDraft[rec.itemId] = cloneObj(rec.snapshot);
+      ui.orderQty[rec.itemId] = rec.qty;
+      var it = getItemById(rec.itemId);
+      if (it){ ui.activeItem[it.catId] = it.id; ui.tab = it.catId; }
+      renderAll(); toast('已套用此筆歷史比重（僅本次生效）');
+    });
+  });
+  main.querySelectorAll('[data-rec-del]').forEach(function(b){
+    b.addEventListener('click', function(){
+      if (!confirm('確定刪除此筆製作紀錄？')) return;
+      DATA.records.splice(parseInt(b.getAttribute('data-rec-del'),10), 1);
+      saveData(); renderAll();
+    });
+  });
+}
+
+/* ---------- Main Router ---------- */
+function renderMain(){
+  if (ui.tab === 'today') return renderTodayView();
+  if (ui.tab === 'settings') return renderSettingsView();
+  if (ui.tab === 'records') return renderRecordsView();
+  var cat = DATA.categories.find(function(c){ return c.id === ui.tab; });
+  if (!cat && DATA.categories.length){ cat = DATA.categories[0]; ui.tab = cat.id; }
+  if (cat) renderCategoryView(cat);
+}
+function renderAll(){
+  $('verTop').textContent = APP_VERSION;
+  $('verFoot').textContent = APP_VERSION;
+  renderEnvBar();
+  renderTabs();
+  renderMain();
+}
+
+/* ---------- Global Events ---------- */
+document.querySelectorAll('#wPills .w-pill').forEach(function(b){
+  b.addEventListener('click', function(){ DATA.env.weather = b.getAttribute('data-w'); saveData(); renderEnvBar(); });
+});
+$('envTemp').addEventListener('input', function(){ DATA.env.temp = num(this.value); saveData(); renderEnvBar(); });
+$('envRh').addEventListener('input', function(){ DATA.env.rh = num(this.value); saveData(); renderEnvBar(); });
+$('btnClearQty').addEventListener('click', function(){
+  if (!confirm('確定清空今日所有填寫的製作數量？')) return;
+  ui.orderQty = {}; renderAll(); toast('已清空今日數量');
+});
+$('btnQuickToday').addEventListener('click', function(){ ui.tab = 'today'; renderAll(); });
+$('btnPrint').addEventListener('click', function(){ window.print(); });
+$('btnExportJson').addEventListener('click', function(){
+  var blob = new Blob([JSON.stringify(DATA, null, 2)], { type:'application/json;charset=utf-8' });
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '丸烘培_備份_' + todayISO() + '.json'; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  toast('已匯出 JSON 備份');
+});
+$('fileImportJson').addEventListener('change', function(e){
+  var f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  var rd = new FileReader();
+  rd.onload = function(ev){
+    try {
+      var p = JSON.parse(ev.target.result);
+      DATA = Object.assign(buildFactorySeed(), p);
+      saveData(); renderAll(); toast('已匯入 JSON 備份');
+    } catch(err){ toast('JSON 格式錯誤'); }
+  };
+  rd.readAsText(f, 'utf-8');
+});
+
+$('modalClose').addEventListener('click', closeModal);
+$('modalCancel').addEventListener('click', closeModal);
+$('modalSave').addEventListener('click', function(){ if (modalSaveFn) modalSaveFn(); });
+$('modalBg').addEventListener('click', function(e){ if (e.target === $('modalBg')) closeModal(); });
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js?v=1.0').catch(function(){}); });
+}
+
+initGate();
+renderAll();
+})();
+</script>
+</body>
+</html>
