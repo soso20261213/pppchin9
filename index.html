@@ -214,7 +214,7 @@ tfoot td{background:var(--green-soft);font-weight:800;border-top:2px solid #BCD3
       <div>
         <div class="brand-title">
           <h1>丸烘培</h1>
-          <span class="ver-badge" id="verTop">v1.3</span>
+          <span class="ver-badge" id="verTop">v1.4</span>
         </div>
         <div class="brand-meta">數量換算・比重微調・溫濕度參考</div>
       </div>
@@ -261,7 +261,7 @@ tfoot td{background:var(--green-soft);font-weight:800;border-top:2px solid #BCD3
   <main id="appMain"></main>
 
   <footer class="footer">
-    <div>丸烘培 <span id="verFoot">v1.3</span>｜純本機離線運算，資料儲存於此裝置瀏覽器（建議定期匯出 JSON 備份）</div>
+    <div>丸烘培 <span id="verFoot">v1.4</span>｜純本機離線運算，資料儲存於此裝置瀏覽器（建議定期匯出 JSON 備份）</div>
   </footer>
 </div>
 
@@ -287,7 +287,7 @@ tfoot td{background:var(--green-soft);font-weight:800;border-top:2px solid #BCD3
 (function(){
 'use strict';
 
-var APP_VERSION = 'v1.3';
+var APP_VERSION = 'v1.4';
 var STORE_KEY = 'pppchin9-bakery-v1';
 var GATE_KEY = 'xian-apps-gate-v1';
 var GATE_HASH = '9228d90da73a7e612b0a88642a52cfcabf49f406476a3cbd0bce8132e3232ad1';
@@ -466,7 +466,7 @@ function buildFactorySeed(){
 var FACTORY = buildFactorySeed();
 var DATA = loadData();
 var ui = {
-  tab: 'spread',
+  tab: 'home',
   activeItem: {},
   orderQty: {},      // itemId -> number (today's order qty)
   tempDraft: {},     // itemId -> temporary edited recipe clone (僅本次生效)
@@ -691,7 +691,7 @@ function openAddCatModal(editCat){
       if (isEd){ editCat.name = nm; editCat.unit = un; }
       else {
         var cid = 'cat_' + Date.now();
-        DATA.categories.push({ id: cid, name: nm, unit: un, custom: true });
+        DATA.categories.unshift({ id: cid, name: nm, unit: un, custom: true });
         ui.tab = cid;
       }
       saveData(); closeModal(); renderAll(); toast(isEd ? '已更新類別' : '已新增類別：' + nm);
@@ -1285,13 +1285,40 @@ function renderRecordsView(){
 }
 
 /* ---------- Main Router ---------- */
+function renderHomeView(){
+  var main = $('appMain');
+  main.innerHTML =
+    '<div class="card empty" style="padding:36px 20px">' +
+      '<h2 style="margin:0 0 8px;color:var(--primary-dark);font-size:22px;font-weight:800">今天想做什麼？</h2>' +
+      '<p style="margin:0 0 18px;font-size:13.5px">請點選上方的類別頁籤開始備料換算，或直接從下方快速進入：</p>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:14px">' +
+        DATA.categories.map(function(c){
+          return '<button type="button" class="btn btn-primary" data-home-cat="' + esc(c.id) + '">' + esc(c.name) + '</button>';
+        }).join('') +
+      '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">' +
+        '<button type="button" class="btn btn-sm" id="btnHomeAddCat">＋新增類別</button>' +
+        '<button type="button" class="btn btn-sm btn-warn" id="btnHomeVoice">語音加材料</button>' +
+      '</div>' +
+    '</div>';
+  main.querySelectorAll('[data-home-cat]').forEach(function(b){
+    b.addEventListener('click', function(){ ui.tab = b.getAttribute('data-home-cat'); renderAll(); });
+  });
+  $('btnHomeAddCat').addEventListener('click', function(){ openAddCatModal(null); });
+  $('btnHomeVoice').addEventListener('click', function(){
+    var defId = DATA.items[0] ? DATA.items[0].id : '';
+    openVoiceModal(defId);
+  });
+}
+
 function renderMain(){
+  if (ui.tab === 'home') return renderHomeView();
   if (ui.tab === 'today') return renderTodayView();
   if (ui.tab === 'settings') return renderSettingsView();
   if (ui.tab === 'records') return renderRecordsView();
   var cat = DATA.categories.find(function(c){ return c.id === ui.tab; });
-  if (!cat && DATA.categories.length){ cat = DATA.categories[0]; ui.tab = cat.id; }
-  if (cat) renderCategoryView(cat);
+  if (!cat){ ui.tab = 'home'; return renderHomeView(); }
+  renderCategoryView(cat);
 }
 function renderAll(){
   $('verTop').textContent = APP_VERSION;
@@ -1505,7 +1532,7 @@ $('modalSave').addEventListener('click', function(){ if (modalSaveFn) modalSaveF
 $('modalBg').addEventListener('click', function(e){ if (e.target === $('modalBg')) closeModal(); });
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
-  window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js?v=1.3').catch(function(){}); });
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js?v=1.4').catch(function(){}); });
 }
 
 initGate();

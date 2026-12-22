@@ -1,4 +1,4 @@
-const CACHE = 'pppchin9-bakery-v1.3';
+const CACHE = 'pppchin9-bakery-v1.4';
 const ASSETS = [
   './',
   './index.html',
