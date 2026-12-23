@@ -214,7 +214,7 @@ tfoot td{background:var(--green-soft);font-weight:800;border-top:2px solid #BCD3
       <div>
         <div class="brand-title">
           <h1>丸烘培</h1>
-          <span class="ver-badge" id="verTop">v1.7</span>
+          <span class="ver-badge" id="verTop">v1.8</span>
         </div>
         <div class="brand-meta">數量換算・比重微調・溫濕度參考</div>
       </div>
@@ -222,7 +222,7 @@ tfoot td{background:var(--green-soft);font-weight:800;border-top:2px solid #BCD3
     <div class="toolbar no-print">
       <button type="button" class="btn btn-warn btn-sm" id="btnVoiceTop">語音加材料</button>
       <button type="button" class="btn btn-green btn-sm" id="btnQuickToday">查看今日總備料</button>
-      <button type="button" class="btn btn-sm" id="btnExportJson">匯出 JSON</button>
+      <button type="button" class="btn btn-primary btn-sm" id="btnExportJson">匯出 JSON</button>
       <label class="btn btn-sm" style="cursor:pointer">匯入 JSON<input type="file" id="fileImportJson" accept=".json" hidden></label>
       <button type="button" class="btn btn-sm" id="btnPrint">列印</button>
     </div>
@@ -261,7 +261,7 @@ tfoot td{background:var(--green-soft);font-weight:800;border-top:2px solid #BCD3
   <main id="appMain"></main>
 
   <footer class="footer">
-    <div>丸烘培 <span id="verFoot">v1.7</span>｜純本機離線運算，資料儲存於此裝置瀏覽器（建議定期匯出 JSON 備份）</div>
+    <div>丸烘培 <span id="verFoot">v1.8</span>｜純本機離線運算，資料儲存於此裝置瀏覽器（建議定期匯出 JSON 備份）</div>
   </footer>
 </div>
 
@@ -287,7 +287,7 @@ tfoot td{background:var(--green-soft);font-weight:800;border-top:2px solid #BCD3
 (function(){
 'use strict';
 
-var APP_VERSION = 'v1.7';
+var APP_VERSION = 'v1.8';
 var STORE_KEY = 'pppchin9-bakery-v1';
 var GATE_KEY = 'xian-apps-gate-v1';
 var GATE_HASH = '9228d90da73a7e612b0a88642a52cfcabf49f406476a3cbd0bce8132e3232ad1';
@@ -1619,7 +1619,7 @@ $('modalSave').addEventListener('click', function(){ if (modalSaveFn) modalSaveF
 $('modalBg').addEventListener('click', function(e){ if (e.target === $('modalBg')) closeModal(); });
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
-  window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js?v=1.7').catch(function(){}); });
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js?v=1.8').catch(function(){}); });
 }
 
 initGate();
