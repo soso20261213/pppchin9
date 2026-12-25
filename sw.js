@@ -1,6 +1,6 @@
 // 同網域的 App 共用快取空間：只清自己前綴的舊快取，不動其他 App
 const PREFIX = 'pppchin9-bakery-';
-const CACHE = 'pppchin9-bakery-v1.8';
+const CACHE = 'pppchin9-bakery-v1.9';
 const ASSETS = [
   './',
   './index.html',
